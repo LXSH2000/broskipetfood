@@ -19,9 +19,9 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Outfit:wght@600;700;800&family=Gaegu:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/broski-pages.css">
+<link rel="stylesheet" href="/bro-voice.css">
+<script defer src="/bro-motion.js"></script>
 <link rel="stylesheet" href="/bro-pages.css">
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -62,7 +62,8 @@ fbq('track', 'PageView');
 
   <main class="bro-page">
     <p class="bk-eyebrow">The Bro Code</p>
-    <h1>Bro Guide</h1>
+    <h1>The Bro <span class="bro-accent">Guide.</span></h1>
+    <div class="bro-paws" data-paws="7"></div>
     <p class="bk-lead">Treat right, bro. How many treats your dog can have, and seven small things to do together to earn them.</p>
 
     <nav class="bro-jump" aria-label="On this page">
@@ -72,7 +73,7 @@ fbq('track', 'PageView');
     </nav>
 
     <!-- 1. Calculator -->
-    <section class="bk-card bro-calc" id="calculator" aria-labelledby="calc-title">
+    <section data-bro-reveal class="bk-card bro-calc" id="calculator" aria-labelledby="calc-title">
       <h2 class="bk-card-title" id="calc-title"><span class="bk-num">1</span>How many treats a day?</h2>
       <p class="bk-small">Treats are extra, not a meal. A common feeding guideline is to keep treats under about 10% of your dog’s daily food. Tell us about your bro:</p>
 
@@ -96,6 +97,7 @@ fbq('track', 'PageView');
       </div>
 
       <div class="bro-result" role="status" aria-live="polite">
+        <span class="bro-result__bone bro-wag" aria-hidden="true"><svg viewBox="0 0 100 48" fill="currentColor" width="46" height="22"><path d="M27 10C15-9-7 9 7 23-7 40 17 57 28 37h43c12 20 35 2 22-14C108 8 84-9 73 10Z"/></svg></span>
         <div class="bro-result__label" id="resLabel">Your bro can have up to</div>
         <div class="bro-result__big"><span id="resGrams">12</span> g <small>of BROSKI a day</small></div>
         <div class="bro-result__sub" id="resSub">≈ 47 kcal from treats</div>
@@ -110,17 +112,17 @@ fbq('track', 'PageView');
     </section>
 
     <!-- 2. Bro Week -->
-    <section class="bk-card" id="bro-week" aria-labelledby="week-title">
+    <section data-bro-reveal class="bk-card" id="bro-week" aria-labelledby="week-title">
       <h2 class="bk-card-title" id="week-title"><span class="bk-num">2</span>Bro Week</h2>
       <p class="bk-small">One small thing a day, done together. Each one ends with a treat from the daily amount above. Tick them off; finish all 7 and your bro gets a Top Bros shout-out.</p>
       <ol class="bro-week" id="broWeek">
-        <li data-day="1"><label><input type="checkbox"><span class="bro-week__day">Mon</span><span class="bro-week__task"><strong>Sit &amp; earn.</strong> 5 good sits, 1 treat.</span></label></li>
-        <li data-day="2"><label><input type="checkbox"><span class="bro-week__day">Tue</span><span class="bro-week__task"><strong>Walk bro.</strong> An extra 10-minute walk, treat at the end.</span></label></li>
-        <li data-day="3"><label><input type="checkbox"><span class="bro-week__day">Wed</span><span class="bro-week__task"><strong>Chill day.</strong> No tricks. Belly rubs and half the usual treats.</span></label></li>
-        <li data-day="4"><label><input type="checkbox"><span class="bro-week__day">Thu</span><span class="bro-week__task"><strong>New trick.</strong> Shake, high five or the bro handshake.</span></label></li>
-        <li data-day="5"><label><input type="checkbox"><span class="bro-week__day">Fri</span><span class="bro-week__task"><strong>Name game.</strong> Call his name from another room. Comes running? Treat.</span></label></li>
-        <li data-day="6"><label><input type="checkbox"><span class="bro-week__day">Sat</span><span class="bro-week__task"><strong>Park bro.</strong> Play time outside, treat after.</span></label></li>
-        <li data-day="0"><label><input type="checkbox"><span class="bro-week__day">Sun</span><span class="bro-week__task"><strong>Bro of the Week.</strong> Post his best moment with #MyBroski.</span></label></li>
+        <li data-day="1"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Mon</span><span class="bro-week__task"><strong>Sit &amp; earn.</strong> 5 good sits, 1 treat.</span></label></li>
+        <li data-day="2"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Tue</span><span class="bro-week__task"><strong>Walk bro.</strong> An extra 10-minute walk, treat at the end.</span></label></li>
+        <li data-day="3"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Wed</span><span class="bro-week__task"><strong>Chill day.</strong> No tricks. Belly rubs and half the usual treats.</span></label></li>
+        <li data-day="4"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Thu</span><span class="bro-week__task"><strong>New trick.</strong> Shake, high five or the bro handshake.</span></label></li>
+        <li data-day="5"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Fri</span><span class="bro-week__task"><strong>Name game.</strong> Call his name from another room. Comes running? Treat.</span></label></li>
+        <li data-day="6"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Sat</span><span class="bro-week__task"><strong>Park bro.</strong> Play time outside, treat after.</span></label></li>
+        <li data-day="0"><label><input type="checkbox"><span class="bro-week__stamp" aria-hidden="true"></span><span class="bro-week__day">Sun</span><span class="bro-week__task"><strong>Bro of the Week.</strong> Post his best moment with #MyBroski.</span></label></li>
       </ol>
       <div class="bro-week__done" id="weekDone" hidden>
         <strong>7/7. That’s a proper bro week.</strong> Send us a photo or video of your bro and we’ll add him to the Top Bros board.
@@ -130,7 +132,7 @@ fbq('track', 'PageView');
     </section>
 
     <!-- 3. Tips -->
-    <section class="bk-card" id="tips" aria-labelledby="tips-title">
+    <section data-bro-reveal class="bk-card" id="tips" aria-labelledby="tips-title">
       <h2 class="bk-card-title" id="tips-title"><span class="bk-num">3</span>Treat-right tips</h2>
       <ul class="bro-tips">
         <li><strong>Earn it.</strong> Give treats for something: a sit, a walk, a trick. It makes every treat mean more.</li>
@@ -170,7 +172,8 @@ fbq('track', 'PageView');
     var grams = Math.max(2, Math.round(cap / KCAL * 100));
     var name = (nameEl.value || '').trim();
     document.getElementById('resLabel').textContent = (name ? name : 'Your bro') + ' can have up to';
-    document.getElementById('resGrams').textContent = grams;
+    var gEl = document.getElementById('resGrams');
+    if (gEl.textContent !== String(grams)) { gEl.textContent = grams; window.broPop && window.broPop(gEl.parentNode); }
     var sub = '≈ ' + Math.round(cap) + ' kcal from treats' + (other ? ' (halved for other snacks)' : '');
     if (PIECE) sub += ' · about ' + Math.max(1, Math.floor(grams / PIECE)) + ' biscuits';
     document.getElementById('resSub').textContent = sub;
@@ -204,6 +207,12 @@ fbq('track', 'PageView');
     cb.checked = !!saved[d];
     cb.addEventListener('change', function () {
       saved[d] = cb.checked;
+      if (cb.checked) {
+        li.classList.remove('is-stamped'); void li.offsetWidth; li.classList.add('is-stamped');
+        var r = cb.getBoundingClientRect();
+        var all = Array.prototype.every.call(items, function (x) { return x === li || x.querySelector('input').checked; });
+        window.broPawBurst && window.broPawBurst(r.left + r.width / 2, r.top + r.height / 2, all ? 28 : 6);
+      }
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
       refresh();
     });

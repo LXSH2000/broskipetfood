@@ -68,3 +68,15 @@ details.bk-details-card:not([open]){padding-top:10px;padding-bottom:10px}
   .bk-shop__swipe-hint{display:block}
 }
 .bk-shop__swipe-hint{display:none;text-align:center;font-size:12.5px;color:var(--bk-brown-2,#5a4033);margin:2px 0 0;letter-spacing:.02em}
+
+/* Top Bros empty state: three tilted polaroids waiting for dogs */
+.top-bros-strip__empty{border:0;background:none;padding:0}
+.top-bros-strip__ghosts{margin-bottom:22px}
+.top-bro-card.is-ghost{background:#fffdf8;padding:10px 10px 0;box-shadow:0 10px 30px rgba(53,32,22,.08)}
+.top-bro-card.is-ghost .top-bro-card__ph{border-radius:12px;background:repeating-linear-gradient(-45deg,#efe4d0 0 12px,#f4ebdb 12px 24px);font-size:46px}
+.top-bro-card.is-ghost .top-bro-card__rank{top:20px;left:20px}
+.top-bro-card.is-ghost strong{font-family:'Gaegu',cursive;font-size:24px;color:#984b30}
+.bro-code .bro-paws{max-width:420px}
+.ritual-icon .bro-wag{display:inline-flex}
+@media (max-width:820px){ .top-bro-card.is-ghost strong{font-size:18px} .top-bro-card.is-ghost{padding:6px 6px 0} .top-bro-card.is-ghost .top-bro-card__rank{top:12px;left:12px} }
+@media (min-width:821px){ .top-bros-strip__ghosts{max-width:720px;margin-left:0} .top-bro-card.is-ghost .top-bro-card__ph{font-size:64px} }

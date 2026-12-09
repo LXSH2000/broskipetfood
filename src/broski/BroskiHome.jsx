@@ -181,7 +181,7 @@ export function ProductCards() {
       <div className="bk-shop-head">
         <div>
           <span className="bk-shop-eyebrow">Order direct</span>
-          <h2 id="shop-h" className="bk-shop__title">Pick your Bro's crunch</h2>
+          <h2 id="shop-h" className="bk-shop__title">Pick your <span className="bro-accent">Bro's crunch.</span></h2>
         </div>
         <button
           type="button"

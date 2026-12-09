@@ -38,11 +38,12 @@ export function BroCodeSection() {
     <section id="bro-code" className="ritual section bro-code">
       <div className="eyebrow">THE BRO CODE</div>
       <h2>Your dog isn't a pet.<br /><span className="serif">He's your bro.</span></h2>
+      <div className="bro-paws" data-paws="9" />
       <p className="bro-code__lead">And bros look out for each other. So we don’t just sell biscuits. We tell you how many, when, and what to do together to earn them.</p>
       <div className="ritual-grid">
         {rules.map(r => (
           <article key={r.n}>
-            <span className="ritual-icon">{r.n} <Bone /></span>
+            <span className="ritual-icon">{r.n} <span className="bro-wag"><Bone /></span></span>
             <h3>{r.t}</h3>
             <p>{r.p}</p>
             <a className="text-link" href={r.link[0]}>{r.link[1]}</a>
@@ -62,14 +63,14 @@ export function BroPointsBand() {
         <h2 id="bro-perks-title">Every pack <span className="serif">counts.</span></h2>
       </div>
       <div className="bro-perks-band__grid">
-        <article className="bro-perk">
-          <div className="bro-perk__big">1 <small>Bro Point</small></div>
+        <article className="bro-perk bro-tilt" data-bro-reveal>
+          <div className="bro-perk__big"><span data-count="1">1</span> <small>Bro Point</small></div>
           <h3>for every ₹10</h3>
           <p>Points are added to your BROSKI account when your order is delivered. Check them any time with your phone and BROSKI code.</p>
           <a className="text-link" href="/points/">Check my Bro Points →</a>
         </article>
-        <article className="bro-perk">
-          <div className="bro-perk__big">50 g <small>free</small></div>
+        <article className="bro-perk bro-tilt" data-bro-reveal style={{ '--d': '.12s' }}>
+          <div className="bro-perk__big"><span data-count="50">50</span> g <small>free</small></div>
           <h3>Refer a bro</h3>
           <p>Your friend gets a free 50 g taste pack with their first order when they mention your bro’s name. You get 50 Bro Points when it’s delivered.</p>
           <a
@@ -100,7 +101,7 @@ export function TopBrosStrip() {
       {bros.length ? (
         <ol className="top-bros-strip__list">
           {bros.map((b, i) => (
-            <li key={b.name + i} className="top-bro-card">
+            <li key={b.name + i} className="top-bro-card bro-tilt">
               <span className="top-bro-card__rank">#{i + 1}</span>
               {b.photo ? <img src={b.photo} alt={`${b.name}, ${b.area}`} loading="lazy" width="320" height="320" /> : <div className="top-bro-card__ph" aria-hidden="true">🐶</div>}
               <div className="top-bro-card__body">
@@ -113,7 +114,19 @@ export function TopBrosStrip() {
         </ol>
       ) : (
         <div className="top-bros-strip__empty">
-          <p><strong>Week 1 is open.</strong> The board is empty, so your bro can be the first name on it. Post a photo of your dog with #MyBroski and tag @broskipetfood, or send it to us on WhatsApp.</p>
+          <ol className="top-bros-strip__list top-bros-strip__ghosts" aria-label="Top Bros spots open this week">
+            {['#1', '#2', '#3'].map((r, i) => (
+              <li key={r} className="top-bro-card bro-tilt bro-float is-ghost">
+                <span className="top-bro-card__rank">{r}</span>
+                <div className="top-bro-card__ph" aria-hidden="true"><span className="bro-wag">🐶</span></div>
+                <div className="top-bro-card__body">
+                  <strong>{i === 0 ? 'Your bro?' : 'Open spot'}</strong>
+                  <span>Week 1 · West Delhi</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p><strong>Week 1 is open.</strong> Post your dog with <strong>#MyBroski</strong> and tag @broskipetfood, or send the photo on WhatsApp. First bros take the top spots.</p>
           <div className="top-bros-strip__cta">
             <a className="button primary" href="/bros/#join">Put my bro on the board</a>
             {C().INSTAGRAM_URL && <a className="text-link" href={C().INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">#MyBroski on Instagram ↗</a>}

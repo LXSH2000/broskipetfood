@@ -19,9 +19,9 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Outfit:wght@600;700;800&family=Gaegu:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/broski-pages.css">
+<link rel="stylesheet" href="/bro-voice.css">
+<script defer src="/bro-motion.js"></script>
 <link rel="stylesheet" href="/bro-pages.css">
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -62,7 +62,8 @@ fbq('track', 'PageView');
 
   <main class="bro-page">
     <p class="bk-eyebrow">The Bro Code · Bros show up</p>
-    <h1>Top Bros</h1>
+    <h1>Top <span class="bro-accent">Bros.</span></h1>
+    <div class="bro-paws" data-paws="7"></div>
     <p class="bk-lead">The most active bros of West Delhi. The board resets every Sunday night, so a brand-new dog can be #1 by next week. No purchase needed.</p>
 
     <div class="bro-countdown" aria-live="off">
@@ -71,16 +72,16 @@ fbq('track', 'PageView');
     </div>
 
     <section aria-labelledby="board-title">
-      <h2 id="board-title" class="bro-h2">This week’s board</h2>
+      <h2 id="board-title" class="bro-h2">This week's board</h2>
       <ol class="bro-board" id="board"></ol>
       <div class="bro-empty" id="boardEmpty" hidden>
-        <div class="bro-empty__paw" aria-hidden="true">🐾</div>
+        <div class="bro-ghosts" aria-hidden="true"><span class="bro-tilt bro-float">#1<b class="bro-wag">🐶</b></span><span class="bro-tilt bro-float">#2<b>?</b></span><span class="bro-tilt bro-float">#3<b>?</b></span></div>
         <p><strong>Week 1 is open.</strong> Nobody is on the board yet, so the first bros to post take the top spots.</p>
         <a class="bk-btn bk-btn--primary" href="#join">Put my bro on the board</a>
       </div>
     </section>
 
-    <section class="bk-card" aria-labelledby="score-title">
+    <section data-bro-reveal class="bk-card" aria-labelledby="score-title">
       <h2 class="bk-card-title" id="score-title"><span class="bk-num">★</span>How bros earn Bro Score</h2>
       <p class="bk-small">Posting and showing up count much more than buying. That keeps it fair for every dog.</p>
       <div class="bk-table-wrap">
@@ -114,7 +115,7 @@ fbq('track', 'PageView');
       <ul class="bro-hall" id="hall"></ul>
     </section>
 
-    <section class="bk-card bro-join" id="join" aria-labelledby="join-title">
+    <section data-bro-reveal class="bk-card bro-join" id="join" aria-labelledby="join-title">
       <h2 class="bk-card-title" id="join-title"><span class="bk-num">+</span>Put your bro on the board</h2>
       <ol class="bk-steps">
         <li><strong>Post</strong> a photo or reel of your dog on Instagram with <strong>#MyBroski</strong> and tag <strong>@broskipetfood</strong>.</li>
@@ -146,7 +147,7 @@ fbq('track', 'PageView');
   if (!bros.length) { document.getElementById('boardEmpty').hidden = false; board.hidden = true; }
   board.innerHTML = bros.map(function (b, i) {
     var src = safeSrc(b.photo);
-    return '<li class="bro-row' + (i === 0 ? ' is-first' : '') + '">' +
+    return '<li data-bro-reveal style="--d:' + (i * 0.07) + 's" class="bro-row' + (i === 0 ? ' is-first' : '') + '">' +
       '<span class="bro-row__rank">' + (i === 0 ? '👑' : '#' + (i + 1)) + '</span>' +
       (src ? '<img src="' + src + '" alt="' + esc(b.name) + ', ' + esc(b.area) + '" width="64" height="64" loading="lazy">' : '<span class="bro-row__ph" aria-hidden="true">🐶</span>') +
       '<span class="bro-row__who"><strong>' + esc(b.name) + '</strong><span>' + esc([b.breed, b.area].filter(Boolean).join(' · ')) + '</span></span>' +
@@ -156,7 +157,7 @@ fbq('track', 'PageView');
   var wall = (C.DOG_PHOTOS || []).filter(function (p) { return safeSrc(p.src); });
   if (!wall.length) document.getElementById('wallEmpty').hidden = false;
   document.getElementById('wall').innerHTML = wall.map(function (p) {
-    return '<figure><img src="' + safeSrc(p.src) + '" alt="' + esc(p.caption || 'BROSKI dog') + '" loading="lazy" width="300" height="300"><figcaption>' + esc(p.caption || '') + '</figcaption></figure>';
+    return '<figure class="bro-tilt"><img src="' + safeSrc(p.src) + '" alt="' + esc(p.caption || 'BROSKI dog') + '" loading="lazy" width="300" height="300"><figcaption>' + esc(p.caption || '') + '</figcaption></figure>';
   }).join('');
 
   var hall = C.HALL_OF_BROS || [];
