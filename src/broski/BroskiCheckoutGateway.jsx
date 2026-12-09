@@ -21,7 +21,42 @@ export function loadCashfree() {
 
 const C = () => window.BROSKI_CONFIG || {};
 
-export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1, initialPincode = '110041', onClose }) {
+// Checkout draft: kept in this browser so a refresh (or coming back later) doesn't wipe what was typed.
+const DRAFT_KEY = 'broski_checkout_draft';
+const DRAFT_TTL = 7 * 24 * 3600 * 1000;
+export function readCheckoutDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (!d || !d.savedAt || Date.now() - d.savedAt > DRAFT_TTL) return null;
+    return d;
+  } catch { return null; }
+}
+
+// Typewriter placeholder: types an example, deletes it, types the next one.
+function useTypewriter(examples, active) {
+  const [text, setText] = useState(examples[0] || '');
+  useEffect(() => {
+    if (!active || !examples.length) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let i = 0, pos = 0, del = false, t;
+    const tick = () => {
+      const word = examples[i];
+      if (!del) { pos++; setText(word.slice(0, pos)); if (pos >= word.length) { del = true; t = setTimeout(tick, 1400); return; } }
+      else { pos--; setText(word.slice(0, pos)); if (pos <= 0) { del = false; i = (i + 1) % examples.length; t = setTimeout(tick, 300); return; } }
+      t = setTimeout(tick, del ? 35 : 70);
+    };
+    t = setTimeout(tick, 500);
+    return () => clearTimeout(t);
+  }, [active, examples.join('|')]);
+  return text;
+}
+const EX_NAME = ['Rahul Sharma', 'Priya', 'Aman Gupta'];
+const EX_ADDRESS = ['H.No 21, Gali 4, Nangloi', 'Flat 3B, Shiv Vihar, Nangloi', 'B-12, Nihal Vihar, Nangloi'];
+const EX_LANDMARK = ['Near Metro Station', 'Opp. Shiv Mandir', 'Behind the park'];
+const EX_BRO = ['Bruno', 'Sheru', 'Coco', 'Simba', 'Tommy'];
+
+export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1, initialPincode = '110041', onClose, restore = false }) {
+  const draft = useRef(readCheckoutDraft()).current;
   const cfg = C();
   const products = cfg.PRODUCTS || [];
 
@@ -31,10 +66,11 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   const comboPrice = products.find(p => p.id === 'combo' || p.id === 'bro-combo')?.price || 295;
 
   // Stepper state: 1 = Packs, 2 = Pincode, 3 = Details, 4 = Review, 5 = Done
-  const [step, setStep] = useState(initialStep);
+  const [step, setStep] = useState(() => (restore && draft?.step ? Math.min(Math.max(draft.step, 1), 3) : initialStep));
 
   // Cart quantities
   const [quantities, setQuantities] = useState(() => {
+    if (restore && draft?.quantities && Object.values(draft.quantities).some(n => n > 0)) return { bites: 0, mix: 0, combo: 0, ...draft.quantities };
     const q = { bites: 0, mix: 0, combo: 0 };
     if (initialProduct === 'bro-bites' || initialProduct === 'bites') q.bites = 1;
     else if (initialProduct === 'bro-mix' || initialProduct === 'mix') q.mix = 1;
@@ -43,21 +79,21 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   });
 
   // Delivery & Customer inputs
-  const [pincode, setPincode] = useState(initialPincode || '110041');
+  const [pincode, setPincode] = useState((restore && draft?.pincode) || initialPincode || '110041');
   const [pincodeStatus, setPincodeStatus] = useState({ checked: false, deliverable: true, waitlistCount: 0, checking: false });
   const [waitlistJoined, setWaitlistJoined] = useState(false);
   const [waitlistLoading, setWaitlistLoading] = useState(false);
 
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
-  const [landmark, setLandmark] = useState('');
+  const [customerName, setCustomerName] = useState(draft?.customerName || '');
+  const [phone, setPhone] = useState(draft?.phone || '');
+  const [address, setAddress] = useState(draft?.address || '');
+  const [landmark, setLandmark] = useState(draft?.landmark || '');
   const [broName, setBroName] = useState(() => {
     try { return localStorage.getItem('broski_bro_name') || ''; } catch { return ''; }
   });
-  const [slot, setSlot] = useState('11 am – 2 pm');
+  const [slot, setSlot] = useState(draft?.slot || '11 am – 2 pm');
   const [consent, setConsent] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('online'); // 'online' | 'cod'
+  const [paymentMethod, setPaymentMethod] = useState(draft?.paymentMethod || 'online'); // 'online' | 'cod'
 
   // Quote state from database RPC
   const [quoteData, setQuoteData] = useState(null);
@@ -71,6 +107,10 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   const [paymentFailedOrClosed, setPaymentFailedOrClosed] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const phName = useTypewriter(EX_NAME, step === 3 && !customerName);
+  const phAddress = useTypewriter(EX_ADDRESS, step === 3 && !address);
+  const phLandmark = useTypewriter(EX_LANDMARK, step === 3 && !landmark);
+  const phBro = useTypewriter(EX_BRO, step === 3 && !broName);
   const firedPurchaseIdsRef = useRef(new Set());
 
   const buildAnalyticsItems = () => {
@@ -103,6 +143,39 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   // Warm up the payment SDK in the background as soon as the checkout opens
   useEffect(() => { loadCashfree().catch(() => {}); }, []);
 
+  // Save what was typed (not the order itself) so a refresh brings it back.
+  useEffect(() => {
+    if (step >= 5) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        savedAt: Date.now(), step, quantities, pincode, customerName, phone, address, landmark, slot, paymentMethod
+      }));
+    } catch (_) {}
+  }, [step, quantities, pincode, customerName, phone, address, landmark, slot, paymentMethod]);
+
+  // Phone back button: one step back inside the checkout, then close it – never leave the site in one go.
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const closingByUs = useRef(false);
+  useEffect(() => {
+    if (!(window.history.state && window.history.state.bk === 'checkout')) {
+      window.history.pushState({ bk: 'checkout' }, '', '#checkout');
+    }
+    const onPop = (e) => {
+      if (e.state && e.state.bk === 'checkout') return;
+      const s = stepRef.current;
+      if (!closingByUs.current && s > 1 && s < 5) {
+        setStep(s - 1);
+        window.history.pushState({ bk: 'checkout' }, '', '#checkout');
+        return;
+      }
+      closingByUs.current = false;
+      finishClose();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   useEffect(() => {
     const orig = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -119,9 +192,21 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   }, []);
 
   const handleClose = () => {
+    if (window.history.state && window.history.state.bk === 'checkout') {
+      closingByUs.current = true;
+      window.history.back(); // the popstate handler closes it
+      return;
+    }
+    finishClose();
+  };
+
+  const finishClose = () => {
+    if (window.location.hash === '#checkout') {
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
     setIsClosing(true);
     setTimeout(() => {
-      if (step === 5) {
+      if (stepRef.current === 5) {
         setPlacedOrder(null);
       }
       onClose();
@@ -426,6 +511,7 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
         if (broName.trim()) localStorage.setItem('broski_bro_name', broName.trim().slice(0, 20));
         stored.unshift({ no: publicNo, t: token, total: orderTotal, date: new Date().toISOString() });
         localStorage.setItem('broski_recent_orders', JSON.stringify(stored.slice(0, 10)));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), customerName, phone, address, landmark, slot }));
       } catch (_) {}
 
       // WhatsApp fallback message for optional button
@@ -724,7 +810,8 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                   id="custName"
                   type="text"
                   className="bk-input"
-                  placeholder="e.g. Rahul / Priya Sharma"
+                  placeholder={phName ? `e.g. ${phName}` : 'e.g. '}
+                  autoComplete="name"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   required
@@ -740,6 +827,8 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                     type="tel"
                     className="bk-input"
                     placeholder="85XXXXXXXX"
+                    autoComplete="tel-national"
+                    inputMode="numeric"
                     maxLength={10}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
@@ -756,7 +845,8 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                   id="custAddress"
                   className="bk-input"
                   rows={3}
-                  placeholder="House / Flat No., Building, Street / Gali, Nangloi"
+                  placeholder={phAddress || ' '}
+                  autoComplete="street-address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   required
@@ -770,7 +860,7 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                   id="custLandmark"
                   type="text"
                   className="bk-input"
-                  placeholder="Near Metro Station / Shiv Mandir / Park"
+                  placeholder={phLandmark || ' '}
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
                 />
@@ -784,7 +874,7 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                   className="bk-input"
                   maxLength={20}
                   autoComplete="off"
-                  placeholder="e.g. Bruno, Sheru, Coco"
+                  placeholder={phBro ? `e.g. ${phBro}` : 'e.g. '}
                   value={broName}
                   onChange={(e) => setBroName(e.target.value.replace(/[^\p{L}\p{N} .'-]/gu, ''))}
                 />

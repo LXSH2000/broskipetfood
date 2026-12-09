@@ -3,7 +3,7 @@
 */
 import React, { useEffect, useState } from 'react';
 import BroskiWordmark from '../BroskiWordmark.jsx';
-import BroskiCheckoutGateway from './BroskiCheckoutGateway';
+import BroskiCheckoutGateway, { readCheckoutDraft } from './BroskiCheckoutGateway';
 import { checkPincode } from '../helpers';
 import './broski-checkout.css';
 
@@ -156,6 +156,13 @@ export function ProductCards() {
   const nv = PRODUCTS.find((p) => p.id === 'bro-bites');
   const mx = PRODUCTS.find((p) => p.id === 'bro-mix');
   const [gatewayConfig, setGatewayConfig] = useState(null);
+  // Refresh while the checkout was open (#checkout in the address): open it again with what was typed.
+  useEffect(() => {
+    if (window.location.hash === '#checkout') {
+      if (readCheckoutDraft()) setGatewayConfig({ restore: true });
+      else { try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {} }
+    }
+  }, []);
   const [flips, setFlips] = useState({});
 
   const openGateway = (opts = {}) => {
@@ -366,6 +373,7 @@ export function ProductCards() {
           initialProduct={gatewayConfig.product || 'combo'}
           initialStep={gatewayConfig.step || 1}
           initialPincode={gatewayConfig.pincode || '110041'}
+          restore={!!gatewayConfig.restore}
           onClose={() => setGatewayConfig(null)}
         />
       )}

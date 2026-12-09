@@ -784,3 +784,11 @@ button.bk-btn-primary:disabled {
 /* 9 Dec 2026 – bro name + Top Bros nudge on confirmation */
 .bk-done-bro{margin:14px auto 4px;max-width:420px;padding:12px 14px;border-radius:14px;background:#fbf3df;border:1px dashed #d9b86a;color:#5a3a26;font-size:13.5px;line-height:1.5;text-align:center}
 .bk-done-bro a{color:#a8452a;font-weight:700}
+
+/* Premium field feel (9 Dec): soft focus ring, label lights up, typewriter placeholder stays calm */
+.bk-gateway-step .bk-input { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; caret-color: var(--bk-rust-accent, #ad482b); }
+.bk-gateway-step .bk-input:focus { box-shadow: 0 0 0 4px rgba(173, 72, 43, .12); background-color: #fffdf9; }
+.bk-gateway-step .bk-input::placeholder { color: #a8968a; opacity: 1; transition: opacity .2s ease; }
+.bk-gateway-step .bk-form-field .bk-input-label { transition: color .2s ease, transform .2s ease; display: inline-block; }
+.bk-gateway-step .bk-form-field:focus-within .bk-input-label { color: var(--bk-rust-accent, #ad482b); transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .bk-gateway-step .bk-form-field .bk-input-label { transition: none; } }

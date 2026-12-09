@@ -477,6 +477,7 @@
     $('hqDrawerClose').addEventListener('click', closePanel);
     var d = $('hqDrawer'); d.classList.add('is-open'); d.setAttribute('aria-hidden', 'false');
     $('hqDrawerScrim').hidden = false;
+    if (!(history.state && history.state.hq === 'panel')) { try { history.pushState({ hq: 'panel', tab: (history.state || {}).tab }, ''); } catch (e) {} }
   }
 
   /* one click handler for all cards */
@@ -505,4 +506,45 @@
     if (fn === 'loadOrders') loadOrders = wrapped; else if (fn === 'loadTodayData') loadTodayData = wrapped; else loadCustomers = wrapped;
   });
   window.hqOpenOrder = openPanel;
+})();
+
+/* ---------- Phone back button: one step back inside HQ (panel → menu → previous tab) ---------- */
+(function () {
+  'use strict';
+  var silent = false;
+  function tabBtn(t) { return document.querySelector('.adm-nav-tabs .adm-tab-btn[data-tab="' + t + '"]'); }
+  function drawerOpen() { var d = document.getElementById('hqDrawer'); return d && d.classList.contains('is-open'); }
+  function start() {
+    try { history.replaceState({ hq: 'tab', tab: 'today' }, '', location.pathname + location.search); } catch (e) {}
+    document.querySelectorAll('.adm-nav-tabs .adm-tab-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (silent || !b.dataset.tab) return;
+        var st = history.state || {};
+        if (st.tab !== b.dataset.tab) history.pushState({ hq: 'tab', tab: b.dataset.tab }, '', location.pathname + location.search);
+      });
+    });
+
+    // closing the panel / menu by tap also removes its back step
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest && (t.closest('#hqDrawerClose') || t.id === 'hqDrawerScrim') && history.state && history.state.hq === 'panel') { silent = true; history.back(); }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawerOpen() && history.state && history.state.hq === 'panel') { silent = true; history.back(); }
+    }, true);
+    window.addEventListener('popstate', function (e) {
+      if (silent) { silent = false; return; }
+      var st = e.state || {};
+      if (drawerOpen()) { var x = document.getElementById('hqDrawerClose'); if (x) x.click(); return; }
+      if (document.body.classList.contains('adm-nav-open')) {
+        var s = document.getElementById('admScrim'); if (s) s.click();
+        var act = document.querySelector('.adm-nav-tabs .adm-tab-btn.active');
+        history.pushState({ hq: 'tab', tab: act ? act.dataset.tab : 'today' }, '', location.pathname + location.search);
+        return;
+      }
+      var active = document.querySelector('.adm-nav-tabs .adm-tab-btn.active');
+      if (st.tab && (!active || active.dataset.tab !== st.tab)) { var b = tabBtn(st.tab); if (b) { silent = true; b.click(); silent = false; } }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
