@@ -1,0 +1,325 @@
+/* BROSKI HQ – admin v2 behaviour (9 Dec 2026)
+   Adds: page titles in Bro voice, drawer nav on phones, dashboard trend + "needs you" list,
+   real Reports, and a CMP-08 quarter summary that actually filters by period.
+   Works on top of the page's own functions (same globals, same data). */
+(function () {
+  'use strict';
+
+  var TITLES = {
+    today: ["Today's", 'hustle.'],
+    orders: ['All', 'orders.'],
+    packing: ['Pack it', 'up.'],
+    billing: ['Bills &amp;', 'dues.'],
+    reports: ['The', 'numbers.'],
+    customers: ['Your', 'bros.'],
+    samples: ['Taste', 'packs.'],
+    waitlist: ['Next', 'areas.'],
+    feedback: ['What bros', 'say.'],
+    export: ['Export', 'data.'],
+    settings: ['Shop', 'settings.']
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return (typeof escapeHtml === 'function') ? escapeHtml(String(s == null ? '' : s)) : String(s == null ? '' : s); }
+  function inr(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  function day(d) { return (typeof localDay === 'function') ? localDay(d) : new Date(d).toISOString().slice(0, 10); }
+  function addDays(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+  function orders() { try { return cachedOrders || []; } catch (e) { return []; } }
+  function docs() { try { return cachedDocuments || []; } catch (e) { return []; } }
+  function liveOrders() { return orders().filter(function (o) { return o.status !== 'cancelled'; }); }
+  function salesDocs() {
+    return docs().filter(function (d) { return d.status !== 'cancelled' && d.status !== 'converted' && ['bill', 'estimate', 'daily'].indexOf(d.doc_type) > -1; });
+  }
+  function docBalance(d) {
+    var total = Number(d.total || 0);
+    var paid = Number(d.paid_amount || (d.payment_status === 'paid' ? total : 0));
+    return Math.max(0, total - paid);
+  }
+
+  /* ---------- Header: greeting, title, drawer ---------- */
+  function greet() {
+    var h = new Date().getHours();
+    var part = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    var date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    var el = $('admHello'); if (el) el.textContent = part + ', Lakshay · ' + date;
+  }
+  function setTitle(tab) {
+    var t = TITLES[tab] || TITLES.today, el = $('admPageTitle');
+    if (el) el.innerHTML = t[0] + ' <span class="bro-accent">' + t[1] + '</span>';
+    document.title = 'BROSKI HQ · ' + (tab ? tab.charAt(0).toUpperCase() + tab.slice(1) : 'Today');
+  }
+  function openNav(open) {
+    document.body.classList.toggle('adm-nav-open', !!open);
+    var s = $('admScrim'); if (s) s.hidden = !open;
+    var b = $('admBurger'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function goTab(tab) {
+    var btn = document.querySelector('.adm-nav-tabs .adm-tab-btn[data-tab="' + tab + '"]');
+    if (btn) btn.click();
+  }
+
+  function wire() {
+    greet(); setInterval(greet, 60000);
+    document.querySelectorAll('.adm-nav-tabs .adm-tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tab = btn.dataset.tab; if (!tab) return;
+        setTitle(tab); openNav(false);
+        var sec = $('tab-' + tab);
+        if (sec) { sec.classList.remove('hq-enter'); void sec.offsetWidth; sec.classList.add('hq-enter'); }
+        if (tab === 'today') renderDash();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    var burger = $('admBurger'); if (burger) burger.addEventListener('click', function () { openNav(!document.body.classList.contains('adm-nav-open')); });
+    var scrim = $('admScrim'); if (scrim) scrim.addEventListener('click', function () { openNav(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openNav(false); });
+    var nb = $('admNewBill'); if (nb) nb.addEventListener('click', function () {
+      goTab('billing'); if (typeof switchBillingSubTab === 'function') switchBillingSubTab('new');
+    });
+    var rf = $('admRefreshAll'); if (rf) rf.addEventListener('click', async function () {
+      rf.disabled = true; rf.textContent = '↻ Refreshing…';
+      try {
+        await Promise.all([
+          typeof loadTodayData === 'function' && loadTodayData(),
+          typeof loadDocuments === 'function' && loadDocuments(),
+          typeof loadSamples === 'function' && loadSamples(),
+          typeof loadCustomers === 'function' && loadCustomers(),
+          typeof loadWaitlist === 'function' && loadWaitlist(),
+          typeof loadFeedback === 'function' && loadFeedback()
+        ]);
+      } catch (e) { /* each loader logs its own error */ }
+      rf.disabled = false; rf.textContent = '↻ Refresh';
+    });
+    setTitle('today');
+  }
+
+  /* ---------- Charts (plain SVG, no library) ---------- */
+  function barChart(points, opts) {
+    opts = opts || {};
+    var W = 640, H = 190, padL = 6, padB = 22, padT = 18;
+    var n = points.length, max = Math.max.apply(null, points.map(function (p) { return p.v + (p.v2 || 0); }).concat([1]));
+    var bw = (W - padL * 2) / n, gap = Math.min(10, bw * 0.28);
+    var svg = '<svg class="hq-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opts.label || 'Chart') + '">';
+    [0.5, 1].forEach(function (f) { var y = padT + (H - padT - padB) * (1 - f); svg += '<line class="grid" x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>'; });
+    points.forEach(function (p, i) {
+      var x = padL + i * bw + gap / 2, w = bw - gap;
+      var h1 = (H - padT - padB) * (p.v / max), h2 = (H - padT - padB) * ((p.v2 || 0) / max);
+      var y1 = H - padB - h1, y2 = y1 - h2;
+      svg += '<rect class="bar' + (p.today ? ' is-today' : '') + '" x="' + x + '" y="' + y1 + '" width="' + w + '" height="' + Math.max(h1, p.v ? 2 : 0) + '" rx="4"><title>' + esc(p.title || '') + '</title></rect>';
+      if (h2 > 0) svg += '<rect x="' + x + '" y="' + y2 + '" width="' + w + '" height="' + h2 + '" rx="4" fill="#e2a72e"><title>' + esc(p.title || '') + '</title></rect>';
+      if ((p.v + (p.v2 || 0)) > 0 && n <= 16) svg += '<text class="val" x="' + (x + w / 2) + '" y="' + (y2 - 5) + '" text-anchor="middle">' + esc(p.short || '') + '</text>';
+      if (p.label) svg += '<text class="axis" x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(p.label) + '</text>';
+    });
+    return svg + '</svg>';
+  }
+  function short(n) { n = Math.round(n); return n >= 100000 ? (n / 100000).toFixed(1) + 'L' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n); }
+
+  function dailySeries(days) {
+    var map = {}, out = [];
+    liveOrders().forEach(function (o) { if (o.created_at) { var k = day(o.created_at); map[k] = (map[k] || 0) + Number(o.total || 0); } });
+    var dmap = {};
+    salesDocs().forEach(function (d) { if (d.doc_date && !d.order_id && d.doc_type !== 'daily') { dmap[d.doc_date] = (dmap[d.doc_date] || 0) + Number(d.total || 0); } });
+    var today = day();
+    for (var i = days - 1; i >= 0; i--) {
+      var dt = addDays(-i), k = day(dt), v = map[k] || 0, v2 = dmap[k] || 0;
+      out.push({
+        k: k, v: v, v2: v2, today: k === today,
+        label: days <= 16 ? dt.toLocaleDateString('en-IN', { day: 'numeric' }) : (dt.getDate() === 1 || i === days - 1 || i === 0 ? dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''),
+        short: short(v + v2),
+        title: dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · Online ' + inr(v) + (v2 ? ' · Shop bills ' + inr(v2) : '')
+      });
+    }
+    return out;
+  }
+
+  /* ---------- Today: trend + needs-you ---------- */
+  function renderDash() {
+    var trend = $('dashTrend'), attn = $('dashAttention');
+    if (!trend || !attn) return;
+    var s = dailySeries(14);
+    var sum = s.reduce(function (a, p) { return a + p.v + p.v2; }, 0);
+    var prev = 0, cutoff = day(addDays(-27)), start = day(addDays(-13));
+    liveOrders().forEach(function (o) { var k = o.created_at && day(o.created_at); if (k && k >= cutoff && k < start) prev += Number(o.total || 0); });
+    salesDocs().forEach(function (d) { if (!d.order_id && d.doc_type !== 'daily' && d.doc_date >= cutoff && d.doc_date < start) prev += Number(d.total || 0); });
+    var delta = prev > 0 ? Math.round((sum - prev) / prev * 100) : null;
+    trend.innerHTML =
+      '<div class="adm-panel-head"><h3 class="adm-panel-title">Last 14 <span class="bro-accent">days.</span></h3>' +
+      '<span class="adm-panel-sub">' + inr(sum) + ' sold' + (delta === null ? '' : ' · ' + (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + '% vs the 14 days before') + '</span></div>' +
+      barChart(s, { label: 'Sales for the last 14 days' }) +
+      '<div class="hq-legend"><span><i style="background:#e9dcc8"></i>Online orders</span><span><i style="background:#e2a72e"></i>Shop bills</span><span><i style="background:#ad482b"></i>Today</span></div>';
+
+    var o = orders(), items = [];
+    var placed = o.filter(function (x) { return x.status === 'placed'; }).length;
+    var toPack = o.filter(function (x) { return x.status === 'confirmed'; }).length;
+    var onWay = o.filter(function (x) { return x.status === 'out_for_delivery'; }).length;
+    var cod = o.filter(function (x) { return x.payment_method === 'cod' && x.payment_status === 'unpaid' && x.status === 'delivered'; });
+    var codAmt = cod.reduce(function (a, x) { return a + Number(x.total || 0); }, 0);
+    var today = day();
+    var overdue = salesDocs().filter(function (d) { return d.due_date && d.due_date < today && docBalance(d) > 0; });
+    var overdueAmt = overdue.reduce(function (a, d) { return a + docBalance(d); }, 0);
+    var dues = salesDocs().filter(function (d) { return docBalance(d) > 0; }).reduce(function (a, d) { return a + docBalance(d); }, 0);
+    var samples = 0; try { samples = (cachedSamples || []).filter(function (x) { return x.status === 'reserved'; }).length; } catch (e) {}
+
+    if (placed) items.push(['🆕', 'rust', placed + ' new order' + (placed > 1 ? 's' : '') + ' to confirm', 'Call or WhatsApp, then confirm', 'orders']);
+    if (toPack) items.push(['📦', '', toPack + ' to pack', 'Open the packing list', 'packing']);
+    if (onWay) items.push(['🛵', '', onWay + ' out for delivery', 'Mark delivered when done', 'orders']);
+    if (codAmt) items.push(['💵', 'rust', inr(codAmt) + ' COD not marked paid', cod.length + ' delivered order' + (cod.length > 1 ? 's' : ''), 'orders']);
+    if (overdueAmt) items.push(['⏰', 'rust', inr(overdueAmt) + ' overdue from shops', overdue.length + ' bill' + (overdue.length > 1 ? 's' : '') + ' past due date', 'billing:dues']);
+    else if (dues) items.push(['🧾', '', inr(dues) + ' pending on credit', 'Not due yet', 'billing:dues']);
+    if (samples) items.push(['🎁', 'green', samples + ' taste pack' + (samples > 1 ? 's' : '') + ' reserved', 'Add to the next order', 'samples']);
+
+    attn.innerHTML = '<div class="adm-panel-head"><h3 class="adm-panel-title">Needs <span class="bro-accent">you.</span></h3></div>' +
+      (items.length ? '<ul class="hq-attn">' + items.map(function (it) {
+        return '<li data-go="' + it[4] + '" tabindex="0"><span class="dot ' + it[1] + '">' + it[0] + '</span><span><b>' + esc(it[2]) + '</b><small>' + esc(it[3]) + '</small></span><span class="go">›</span></li>';
+      }).join('') + '</ul>' : '<div class="hq-allgood">All clear, bro.<small>Nothing waiting on you right now.</small></div>');
+    attn.querySelectorAll('[data-go]').forEach(function (li) {
+      function go() {
+        var g = li.getAttribute('data-go').split(':');
+        goTab(g[0]); if (g[1] && typeof switchBillingSubTab === 'function') switchBillingSubTab(g[1]);
+      }
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    });
+  }
+
+  /* ---------- Reports ---------- */
+  var range = 30;
+  function inRange(k) { return k >= day(addDays(-(range - 1))); }
+  function renderReportsV2() {
+    var wrap = $('reportsContent'); if (!wrap) return;
+    var os = liveOrders().filter(function (o) { return o.created_at && inRange(day(o.created_at)); });
+    var ds = salesDocs().filter(function (d) { return d.doc_date && inRange(d.doc_date) && !d.order_id && d.doc_type !== 'daily'; });
+    var online = os.reduce(function (a, o) { return a + Number(o.total || 0); }, 0);
+    var offline = ds.reduce(function (a, d) { return a + Number(d.total || 0); }, 0);
+    var aov = os.length ? online / os.length : 0;
+
+    var byPhone = {};
+    os.forEach(function (o) { var k = o.phone || o.customer_phone || o.customer_id || o.address || o.id; byPhone[k] = (byPhone[k] || 0) + 1; });
+    var buyers = Object.keys(byPhone).length, repeat = Object.keys(byPhone).filter(function (k) { return byPhone[k] > 1; }).length;
+
+    var prod = {};
+    os.forEach(function (o) { (Array.isArray(o.items) ? o.items : []).forEach(function (it) { var n = it.name || it.id || 'Item'; prod[n] = (prod[n] || 0) + Number(it.qty || 1); }); });
+    ds.forEach(function (d) { (Array.isArray(d.items) ? d.items : []).forEach(function (it) { var n = it.name || it.id || 'Item'; prod[n] = (prod[n] || 0) + Number(it.qty || 1); }); });
+    var prodList = Object.keys(prod).map(function (k) { return [k, prod[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+    var pmax = prodList.length ? prodList[0][1] : 1;
+
+    var pay = {};
+    os.forEach(function (o) { var k = (o.payment_method || 'other').toUpperCase(); pay[k] = (pay[k] || 0) + Number(o.total || 0); });
+    ds.forEach(function (d) { var k = (d.payment_method || 'cash').toUpperCase(); pay[k] = (pay[k] || 0) + Number(d.total || 0); });
+    var payList = Object.keys(pay).map(function (k) { return [k, pay[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var paymax = payList.length ? payList[0][1] : 1;
+
+    var shops = {};
+    ds.forEach(function (d) { var n = (d.party && d.party.name) || (d.meta && (d.meta.customer_name || d.meta.name)); if (n && !/walk-?in/i.test(n)) shops[n] = (shops[n] || 0) + Number(d.total || 0); });
+    var shopList = Object.keys(shops).map(function (k) { return [k, shops[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+
+    var dues = salesDocs().filter(function (d) { return docBalance(d) > 0; }).reduce(function (a, d) { return a + docBalance(d); }, 0);
+    var cancelled = orders().filter(function (o) { return o.status === 'cancelled' && o.created_at && inRange(day(o.created_at)); }).length;
+
+    function bars(list, max, money) {
+      if (!list.length) return '<div class="hq-empty">No sales in this period yet.</div>';
+      return '<div class="hq-bars">' + list.map(function (r) {
+        return '<div class="r"><span>' + esc(r[0]) + '</span><span class="t"><i style="width:' + Math.max(4, r[1] / max * 100) + '%"></i></span><b>' + (money ? inr(r[1]) : r[1]) + '</b></div>';
+      }).join('') + '</div>';
+    }
+
+    wrap.innerHTML =
+      '<div class="adm-toolbar"><div class="hq-range" id="hqRange">' + [7, 30, 90].map(function (n) { return '<button type="button" data-r="' + n + '" class="' + (n === range ? 'on' : '') + '">' + n + ' days</button>'; }).join('') + '</div>' +
+      '<span class="adm-panel-sub">Cancelled orders are left out.</span></div>' +
+      '<div class="adm-kpi-grid">' +
+      kpi('Total sales', inr(online + offline), 'Online + shop bills') +
+      kpi('Online orders', os.length, inr(online)) +
+      kpi('Shop bills', ds.length, inr(offline)) +
+      kpi('Avg online order', inr(aov), 'per order') +
+      kpi('Repeat buyers', buyers ? Math.round(repeat / buyers * 100) + '%' : '–', repeat + ' of ' + buyers + ' bought again') +
+      kpi('Pending dues', inr(dues), 'all time, all shops') +
+      '</div>' +
+      '<div class="adm-panel" style="margin-bottom:16px"><div class="adm-panel-head"><h3 class="adm-panel-title">Sales, day by <span class="bro-accent">day.</span></h3><span class="adm-panel-sub">' + cancelled + ' cancelled in this period</span></div>' +
+      barChart(dailySeries(range), { label: 'Daily sales' }) +
+      '<div class="hq-legend"><span><i style="background:#e9dcc8"></i>Online orders</span><span><i style="background:#e2a72e"></i>Shop bills</span></div></div>' +
+      '<div class="hq-grid-2">' +
+      '<div class="adm-panel"><div class="adm-panel-head"><h3 class="adm-panel-title">Best <span class="bro-accent">sellers.</span></h3><span class="adm-panel-sub">packs sold</span></div>' + bars(prodList, pmax, false) + '</div>' +
+      '<div class="adm-panel"><div class="adm-panel-head"><h3 class="adm-panel-title">How bros <span class="bro-accent">pay.</span></h3><span class="adm-panel-sub">by amount</span></div>' + bars(payList, paymax, true) + '</div>' +
+      '</div>' +
+      '<div class="adm-panel"><div class="adm-panel-head"><h3 class="adm-panel-title">Top <span class="bro-accent">shops.</span></h3><span class="adm-panel-sub">from bills, this period</span></div>' +
+      (shopList.length ? '<ul class="hq-list">' + shopList.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><b>' + inr(r[1]) + '</b></li>'; }).join('') + '</ul>' : '<div class="hq-empty">No pet-shop bills in this period yet.</div>') +
+      '<p class="hq-note">Shop bills that came from an online order, and end-of-day bills, are not counted twice.</p></div>';
+
+    wrap.querySelectorAll('#hqRange button').forEach(function (b) {
+      b.addEventListener('click', function () { range = Number(b.getAttribute('data-r')); renderReportsV2(); });
+    });
+  }
+  function kpi(label, value, hint) {
+    return '<div class="adm-kpi-card"><span class="adm-kpi-label">' + esc(label) + '</span><span class="adm-kpi-value">' + esc(value) + '</span><span class="adm-kpi-hint">' + esc(hint) + '</span></div>';
+  }
+
+  /* ---------- CMP-08 (quarterly) ---------- */
+  function fyQuarters() {
+    var out = [], now = new Date();
+    for (var i = 0; i < 6; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i * 3, 1);
+      var m = d.getMonth(), fyStart = m >= 3 ? d.getFullYear() : d.getFullYear() - 1;
+      var q = m >= 3 ? Math.floor((m - 3) / 3) + 1 : 4;
+      var startMonth = [3, 6, 9, 0][q - 1], startYear = q === 4 ? fyStart + 1 : fyStart;
+      var key = fyStart + '-Q' + q;
+      if (out.some(function (x) { return x.key === key; })) continue;
+      var s = new Date(startYear, startMonth, 1), e = new Date(startYear, startMonth + 3, 0);
+      out.push({
+        key: key, from: day(s), to: day(e),
+        label: 'Q' + q + ' ' + fyStart + '-' + String(fyStart + 1).slice(2) + ' (' + s.toLocaleDateString('en-IN', { month: 'short' }) + '–' + e.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) + ')',
+        due: new Date(e.getFullYear(), e.getMonth() + 1, 18)
+      });
+    }
+    return out;
+  }
+  function renderCmpV2() {
+    var sel = $('cmpMonthSelect'), res = $('cmpSummaryResults'); if (!sel || !res) return;
+    var qs = fyQuarters();
+    if (!sel.options.length || sel.getAttribute('data-hq') !== '1') {
+      sel.innerHTML = qs.map(function (q) { return '<option value="' + q.key + '">' + q.label + '</option>'; }).join('');
+      sel.setAttribute('data-hq', '1');
+      var lbl = sel.closest('.bk-card'); if (lbl) { var h = lbl.querySelector('h2'); if (h) h.textContent = 'CMP-08 quarter summary'; }
+    }
+    var q = qs.filter(function (x) { return x.key === sel.value; })[0] || qs[0];
+    var list = docs().filter(function (d) {
+      return (d.doc_type === 'bill' || d.doc_type === 'estimate' || d.doc_type === 'daily') && d.status === 'active' && d.doc_date >= q.from && d.doc_date <= q.to;
+    });
+    var months = {};
+    list.forEach(function (d) { var k = d.doc_date.slice(0, 7); months[k] = (months[k] || 0) + Number(d.total || 0); });
+    var total = list.reduce(function (a, d) { return a + Number(d.total || 0); }, 0);
+    var tax = total * 0.01;
+    res.innerHTML =
+      '<div class="adm-kpi-grid" style="margin:16px 0;">' +
+      kpi('Turnover this quarter', inr(total), list.length + ' sales documents') +
+      kpi('Tax at 1% (estimate)', inr(tax), 'CGST ' + inr(tax / 2) + ' + SGST ' + inr(tax / 2)) +
+      kpi('CMP-08 due by', q.due.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), 'for this quarter') +
+      '</div>' +
+      '<ul class="hq-list">' + Object.keys(months).sort().map(function (k) {
+        var d = new Date(k + '-01T12:00:00');
+        return '<li><span>' + d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) + '</span><b>' + inr(months[k]) + '</b></li>';
+      }).join('') + (Object.keys(months).length ? '' : '<li><span>No active bills or estimates in this quarter.</span><b>₹0</b></li>') + '</ul>' +
+      '<p class="hq-note">Counts active Bills, Estimates and end-of-day bills by document date. Leaves out quotations, challans and cancelled documents. ' +
+      'The 1% rate is the usual composition rate for traders – confirm the final figure with your CA before filing.</p>';
+  }
+
+  /* ---------- Hook into the page's own functions ---------- */
+  function hook() {
+    if (typeof loadTodayData === 'function') {
+      var origToday = loadTodayData;
+      loadTodayData = async function () { var r = await origToday.apply(this, arguments); try { renderDash(); } catch (e) { console.warn('[hq dash]', e); } return r; };
+    }
+    if (typeof loadDocuments === 'function') {
+      var origDocs = loadDocuments;
+      loadDocuments = async function () { var r = await origDocs.apply(this, arguments); try { renderDash(); } catch (e) {} return r; };
+    }
+    if (typeof loadSamples === 'function') {
+      var origSamples = loadSamples;
+      loadSamples = async function () { var r = await origSamples.apply(this, arguments); try { renderDash(); } catch (e) {} return r; };
+    }
+    if (typeof renderReports === 'function') { renderReports = renderReportsV2; }
+    if (typeof renderCmpSummary === 'function') { renderCmpSummary = renderCmpV2; }
+  }
+
+  hook();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+})();

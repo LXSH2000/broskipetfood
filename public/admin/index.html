@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/broski-pages.css">
+<link rel="stylesheet" href="/bro-voice.css">
 <style>
   :root {
     --adm-bg: #f5efe4;
@@ -333,29 +334,45 @@
     }
   }
 </style>
+<link rel="stylesheet" href="/admin/admin-v2.css">
 <script src="/config.js"></script>
 <script src="/supabase.js"></script>
 <script src="/portal-shared.js"></script>
+<script defer src="/bro-motion.js"></script>
+<script defer src="/admin/admin-v2.js"></script>
 </head>
 <body>
 <div class="adm-wrap">
   <!-- Admin Header -->
   <header class="adm-header">
-    <div>
-      <span class="bk-badge bk-badge--rejected" style="margin-bottom:4px;">Restricted</span>
-      <h1 style="font-size:24px; margin:0;">BROSKI Operations & Billing</h1>
-      <span class="bk-small" style="color:var(--adm-rust);">Nangloi Express · Live Hub</span>
+    <div class="adm-head-left">
+      <button type="button" class="adm-burger" id="admBurger" aria-label="Open menu" aria-controls="admNav" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div>
+        <div class="adm-hello" id="admHello">Bro HQ</div>
+        <h1 class="adm-page-title" id="admPageTitle">Today's <span class="bro-accent">hustle.</span></h1>
+      </div>
     </div>
-    <div id="authStatusWrap" style="display:flex; align-items:center; gap:10px;">
-      <span id="adminUserEmail" class="bk-small" style="font-weight:700;"></span>
-      <button type="button" id="adminLogoutBtn" class="adm-action-btn" style="display:none;">Sign Out</button>
+    <div id="authStatusWrap" class="adm-head-actions">
+      <span id="adminUserEmail" class="bk-small" hidden></span>
+      <span class="adm-live" title="Checks for new orders every 30 seconds"><i></i>Live</span>
+      <button type="button" class="adm-action-btn adm-only-authed" id="admRefreshAll" title="Refresh everything">↻ Refresh</button>
+      <button type="button" class="adm-action-btn adm-action-btn--primary adm-only-authed" id="admNewBill">+ New bill</button>
+      <button type="button" id="adminLogoutBtn" class="adm-action-btn" style="display:none;">Sign out</button>
     </div>
   </header>
 
   <!-- Login Card (Shown when unauthenticated) -->
-  <div id="loginCard" class="bk-card" style="max-width:440px; margin:40px auto; padding:32px 24px;">
-    <h2 style="font-size:22px; margin-top:0;">Founder Login</h2>
-    <p class="bk-small">Sign in with authorized administrator credentials.</p>
+  <div id="loginCard" class="adm-login">
+    <div class="adm-login-art" aria-hidden="true">
+      <img src="/broski-wordmark.svg" alt="" class="adm-login-mark">
+      <p class="adm-login-big">Bro <span class="bro-accent">HQ.</span></p>
+      <p class="adm-login-sub">Orders, bills and bros – all in one place.</p>
+      <div class="bro-paws" data-paws="7"></div>
+    </div>
+    <div class="adm-login-form">
+    <span class="adm-lock">🔒 Founder only</span>
+    <h2>Welcome back, <span class="bro-accent">boss.</span></h2>
+    <p class="bk-small">Sign in with your admin username and password.</p>
 
     <form id="loginForm" style="margin-top:20px;">
       <div class="bk-form-group">
@@ -374,6 +391,7 @@
         Sign In to Operations
       </button>
     </form>
+    </div>
   </div>
 
   <!-- Dashboard Container (Authenticated) -->
@@ -394,20 +412,27 @@
       ⚠️ <strong>Notice:</strong> Business GSTIN or Bill Address is not set in Settings. GST bills will display <em>"GSTIN: [set in Settings]"</em>. Update under the <strong>Settings</strong> tab.
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="adm-nav-tabs" aria-label="Admin Navigation Tabs">
-      <button type="button" class="adm-tab-btn active" data-tab="today">☀️ Today (<span id="countTodayOrders">0</span>)</button>
-      <button type="button" class="adm-tab-btn" data-tab="orders">📦 Orders (<span id="countOrders">0</span>)</button>
-      <button type="button" class="adm-tab-btn" data-tab="packing">📋 Packing List</button>
-      <button type="button" class="adm-tab-btn" data-tab="samples">🎁 Samples (<span id="countSamples">0</span>)</button>
-      <button type="button" class="adm-tab-btn" data-tab="customers">👥 Customers (<span id="countCustomers">0</span>)</button>
-      <button type="button" class="adm-tab-btn" data-tab="waitlist">🐾 Waitlist (<span id="countWaitlist">0</span>)</button>
-      <button type="button" class="adm-tab-btn" data-tab="billing">🧾 Billing & Bills</button>
-      <button type="button" class="adm-tab-btn" data-tab="feedback">💬 Feedback (<span id="countFeedback">0</span>)</button>
-      <button type="button" class="adm-tab-btn" data-tab="reports">📊 Reports</button>
-      <button type="button" class="adm-tab-btn" data-tab="export">📥 Export CSV</button>
-      <button type="button" class="adm-tab-btn" data-tab="settings">⚙️ Settings</button>
+    <!-- Navigation (sidebar on desktop, swipe row on phone) -->
+    <nav class="adm-nav-tabs" id="admNav" aria-label="Admin navigation">
+      <a class="adm-side-brand" href="/" target="_blank" rel="noopener" title="Open the shop"><img src="/broski-wordmark.svg" alt="BROSKI"><span>HQ</span></a>
+      <div class="adm-nav-group">Run the day</div>
+      <button type="button" class="adm-tab-btn active" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="adm-tab-label">Today</span> <span class="adm-badge" id="countTodayOrders">0</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span class="adm-tab-label">Orders</span> <span class="adm-badge" id="countOrders">0</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="packing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="adm-tab-label">Packing list</span></button>
+      <div class="adm-nav-group">Money</div>
+      <button type="button" class="adm-tab-btn" data-tab="billing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span class="adm-tab-label">Bills &amp; dues</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="adm-tab-label">Reports</span></button>
+      <div class="adm-nav-group">Bros</div>
+      <button type="button" class="adm-tab-btn" data-tab="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.6 2 5.4 5.4"/></svg><span class="adm-tab-label">Customers</span> <span class="adm-badge" id="countCustomers">0</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="samples"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg><span class="adm-tab-label">Taste packs</span> <span class="adm-badge" id="countSamples">0</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="waitlist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="adm-tab-label">Waitlist</span> <span class="adm-badge" id="countWaitlist">0</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="adm-tab-label">Feedback</span> <span class="adm-badge" id="countFeedback">0</span></button>
+      <div class="adm-nav-group">Admin</div>
+      <button type="button" class="adm-tab-btn" data-tab="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg><span class="adm-tab-label">Export</span></button>
+      <button type="button" class="adm-tab-btn" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="adm-tab-label">Settings</span></button>
+      <div class="adm-side-foot">Treat right, bro.<small>Nangloi, West Delhi</small></div>
     </nav>
+    <div class="adm-scrim" id="admScrim" hidden></div>
 
     <!-- TAB 1: TODAY -->
     <section id="tab-today" class="adm-tab-content">
@@ -442,8 +467,13 @@
         </div>
       </div>
 
+      <div class="adm-dash-row">
+        <div class="adm-panel" id="dashTrend"></div>
+        <div class="adm-panel" id="dashAttention"></div>
+      </div>
+
       <div class="adm-toolbar">
-        <div style="font-weight:700; font-size:16px;">Today's Live Orders</div>
+        <div class="adm-section-title">Today's live orders</div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="adm-action-btn adm-action-btn--rust" onclick="handleCloseDay()">
             🌙 Close Day (Consolidate &lt;₹200)
@@ -1017,6 +1047,8 @@
 <div id="modalHost" style="display:none;"></div>
 
 <script>
+// Local (IST) calendar day helpers – toISOString() gives the UTC day, which is wrong before 5:30 AM IST.
+function localDay(d) { const x = d ? new Date(d) : new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
 let adminClient = null;
 let currentUser = null;
 let cachedOrders = [];
@@ -1167,6 +1199,7 @@ async function initAuth() {
     await sb.auth.signOut();
     currentUser = null;
     document.getElementById('dashboardWrap').style.display = 'none';
+    document.body.classList.remove('is-authed');
     document.getElementById('adminLogoutBtn').style.display = 'none';
     document.getElementById('adminUserEmail').textContent = '';
     document.getElementById('loginCard').style.display = 'block';
@@ -1188,6 +1221,7 @@ async function verifyAdmin(user) {
     document.getElementById('adminLogoutBtn').style.display = 'inline-block';
     document.getElementById('loginCard').style.display = 'none';
     document.getElementById('dashboardWrap').style.display = 'block';
+    document.body.classList.add('is-authed');
 
     // Initial load
     await loadSettings();
@@ -1296,20 +1330,20 @@ async function loadTodayData() {
   const sb = getSupabase();
   try {
     // Auto consolidate previous days
-    await sb.rpc('admin_close_day', { p_date: new Date(Date.now() - 86400000).toISOString().slice(0, 10) }).catch(() => {});
+    await sb.rpc('admin_close_day', { p_date: localDay(Date.now() - 86400000) }).catch(() => {});
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = localDay();
     const { data: orders } = await sb.from('orders').select('*').order('created_at', { ascending: false });
     if (orders) {
       cachedOrders = orders;
       document.getElementById('countOrders').textContent = orders.length;
 
-      const todayOrders = orders.filter(o => o.created_at && o.created_at.slice(0, 10) === todayStr);
+      const todayOrders = orders.filter(o => o.created_at && localDay(o.created_at) === todayStr);
       document.getElementById('countTodayOrders').textContent = todayOrders.length;
       document.getElementById('kpiTodayCount').textContent = todayOrders.length;
 
       const todaySales = todayOrders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (o.total || 0), 0);
-      document.getElementById('kpiTodaySales').textContent = `₹${todaySales}`;
+      document.getElementById('kpiTodaySales').textContent = `₹${todaySales.toLocaleString('en-IN')}`;
 
       const toPack = orders.filter(o => o.status === 'confirmed').length;
       document.getElementById('kpiToPack').textContent = toPack;
@@ -1318,7 +1352,7 @@ async function loadTodayData() {
       document.getElementById('kpiToDeliver').textContent = toDeliver;
 
       const unpaidCod = orders.filter(o => o.payment_method === 'cod' && o.payment_status === 'unpaid' && o.status !== 'cancelled').reduce((s, o) => s + (o.total || 0), 0);
-      document.getElementById('kpiUnpaidCod').textContent = `₹${unpaidCod}`;
+      document.getElementById('kpiUnpaidCod').textContent = `₹${unpaidCod.toLocaleString('en-IN')}`;
 
       const samplesToAdd = orders.filter(o => o.sample_claim_id && o.status === 'placed').length;
       document.getElementById('kpiSamplesToAdd').textContent = samplesToAdd;
@@ -1663,7 +1697,7 @@ function closeModal() {
 // 6. Packing List Tab
 function renderPackingList() {
   const wrap = document.getElementById('packingListWrap');
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localDay();
   const confirmed = cachedOrders.filter(o => o.status === 'confirmed' || o.status === 'out_for_delivery');
 
   if (confirmed.length === 0) {
@@ -1984,7 +2018,7 @@ function renderDocumentsTable() {
     <th>Doc #</th><th>Type</th><th>Date</th><th>Party / Billed To</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th>
   </tr></thead><tbody>`;
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localDay();
 
   list.forEach(d => {
     const partyName = d.party?.name || d.meta?.customer_name || d.meta?.name || 'Customer';
@@ -3162,6 +3196,7 @@ function buildDocumentHtml(state) {
       </div>
 
       <footer class="d-foot">
+        <div class="d-thanks">${escapeHtml(biz.thank_you_line || 'Thank you for choosing BROSKI.')}</div>
         <div class="foot-grid">
           <div>${notesText ? `<div class="k">Notes</div>${notesText}` : ''}</div>
           <div><div class="k">Contact</div>support@broskipetfood.com<br>broskipetfood.com</div>
@@ -3354,7 +3389,7 @@ function renderCmpSummary() {
 
 async function handleCloseDay() {
   const sb = getSupabase();
-  const dateStr = prompt('Enter date to close (YYYY-MM-DD):', new Date().toISOString().slice(0, 10));
+  const dateStr = prompt('Enter date to close (YYYY-MM-DD):', localDay());
   if (!dateStr) return;
 
   try {
