@@ -35,7 +35,18 @@ window.BROSKI_CONFIG = {
   */
   REVIEWS: [],
   DOG_PHOTOS: [],               // [{ src: '/dogs/bruno.webp', caption: 'Bruno, Nangloi' }] – only with owner permission
-  SHOPS: [],                    // [{ name:'…', area:'Nangloi', map:'https://maps.app.goo.gl/…' }] – only shops that agreed
+  SHOPS: [],
+
+  /* ---- Bro Code features (added 9 Dec 2026) ---- */
+  // Top Bros weekly board – Lakshay fills by hand every Sunday (dog name, area, photo only; never owner name/phone).
+  // { name: 'Bruno', breed: 'Indie', area: 'Nangloi', score: 120, photo: '/dogs/bruno.webp' }
+  TOP_BROS_WEEK: '',            // e.g. 'Week 1 · 15–21 Dec'
+  TOP_BROS: [],
+  HALL_OF_BROS: [],             // past Bro of the Week winners: { name, area, week, photo }
+  // Bro Wall uses DOG_PHOTOS above (only with owner permission).
+  // Treat calculator: kcal per 100 g of our biscuits. ESTIMATE until Scoobee / lab gives the real number.
+  TREAT_KCAL_PER_100G: 380,
+  TREAT_KCAL_IS_ESTIMATE: true,                    // [{ name:'…', area:'Nangloi', map:'https://maps.app.goo.gl/…' }] – only shops that agreed
 
   PRODUCTS: [
     {
@@ -47,7 +58,7 @@ window.BROSKI_CONFIG = {
       img: '/broski-pouch-nonveg.webp',
       img400: '/broski-pouch-nonveg-400.webp',
       alt: 'BROSKI Bro Bites – Classic Crunch dog biscuits, yellow 400 g pack',
-      ingredients: 'Real Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Permitted Colours.',
+      ingredients: 'Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Permitted Colours.',
       allergens: 'Contains chicken, egg, wheat.',
       button: 'Order now',
       msg: 'Hi BROSKI! I want to order Bro Bites – Classic Crunch 400 g ×1'

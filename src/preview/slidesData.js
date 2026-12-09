@@ -117,7 +117,7 @@ export const BONE_SLOTS = [
 export function getFlipIngredients(productKey, products = []) {
   const bites = products.find((p) => p.id === 'bro-bites');
   const mix = products.find((p) => p.id === 'bro-mix');
-  const bitesText = bites?.ingredients || 'Real Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Permitted Colours.';
+  const bitesText = bites?.ingredients || 'Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Permitted Colours.';
   const mixText = mix?.ingredients || 'Chicken Powder, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Colour.';
   if (productKey === 'bro-mix') return mixText;
   if (productKey === 'sample') {

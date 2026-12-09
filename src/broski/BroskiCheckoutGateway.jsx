@@ -1,6 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LoadingSpinner } from './LoadingSpinner';
 
+// Cashfree SDK is loaded on demand (only when the checkout opens), so the home page stays fast.
+const CASHFREE_SRC = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+let cashfreePromise = null;
+export function loadCashfree() {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (window.Cashfree) return Promise.resolve(window.Cashfree);
+  if (cashfreePromise) return cashfreePromise;
+  cashfreePromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = CASHFREE_SRC;
+    s.async = true;
+    s.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error('Cashfree not available')));
+    s.onerror = () => { cashfreePromise = null; s.remove(); reject(new Error('Could not load payment gateway')); };
+    document.head.appendChild(s);
+  });
+  return cashfreePromise;
+}
+
 const C = () => window.BROSKI_CONFIG || {};
 
 export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1, initialPincode = '110041', onClose }) {
@@ -34,6 +52,9 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [landmark, setLandmark] = useState('');
+  const [broName, setBroName] = useState(() => {
+    try { return localStorage.getItem('broski_bro_name') || ''; } catch { return ''; }
+  });
   const [slot, setSlot] = useState('11 am – 2 pm');
   const [consent, setConsent] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('online'); // 'online' | 'cod'
@@ -79,6 +100,9 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
   };
 
   // Prevent background scroll
+  // Warm up the payment SDK in the background as soon as the checkout opens
+  useEffect(() => { loadCashfree().catch(() => {}); }, []);
+
   useEffect(() => {
     const orig = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -275,8 +299,10 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
 
       const sessionId = cfRes.data.payment_session_id;
 
-      if (!window.Cashfree) {
-        throw new Error('Payment gateway SDK is still loading. Please try again in 5 seconds.');
+      try {
+        await loadCashfree();
+      } catch {
+        throw new Error('Payment gateway could not load. Please check your internet and try again, or choose Cash / UPI on delivery.');
       }
 
       const cf = window.Cashfree({ mode: 'production' });
@@ -375,7 +401,7 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
           p_name: customerName.trim(),
           p_pincode: pincode.trim(),
           p_address: address.trim(),
-          p_landmark: landmark.trim(),
+          p_landmark: [landmark.trim(), broName.trim() ? `Bro's name on pack: ${broName.trim().slice(0, 20)}` : ''].filter(Boolean).join(' · '),
           p_slot: slot,
           p_items: { bites: bQty, mix: mQty, combo: cQty },
           p_consent: true
@@ -397,6 +423,7 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
       // Save to localStorage recent orders
       try {
         const stored = JSON.parse(localStorage.getItem('broski_recent_orders') || '[]');
+        if (broName.trim()) localStorage.setItem('broski_bro_name', broName.trim().slice(0, 20));
         stored.unshift({ no: publicNo, t: token, total: orderTotal, date: new Date().toISOString() });
         localStorage.setItem('broski_recent_orders', JSON.stringify(stored.slice(0, 10)));
       } catch (_) {}
@@ -749,6 +776,21 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                 />
               </div>
 
+              <div className="bk-form-field bk-bro-name-field">
+                <label className="bk-input-label" htmlFor="broName">Your bro's name (Optional)</label>
+                <input
+                  id="broName"
+                  type="text"
+                  className="bk-input"
+                  maxLength={20}
+                  autoComplete="off"
+                  placeholder="e.g. Bruno, Sheru, Coco"
+                  value={broName}
+                  onChange={(e) => setBroName(e.target.value.replace(/[^\p{L}\p{N} .'-]/gu, ''))}
+                />
+                <span className="bk-field-hint">We write it on the pack: “{broName.trim() || 'Bruno'}'s BROSKI”. Free.</span>
+              </div>
+
               <div className="bk-form-field">
                 <label className="bk-input-label">Preferred Delivery Slot</label>
                 <div className="bk-slot-group">
@@ -933,6 +975,12 @@ export default function BroskiCheckoutGateway({ initialProduct, initialStep = 1,
                   🎁 <strong>Your free 50 g taste pack</strong> has been added to this delivery!
                 </div>
               )}
+
+              <div className="bk-done-bro">
+                {broName.trim()
+                  ? <>We'll write <strong>{broName.trim()}</strong> on the pack. Post {broName.trim()} with it on Instagram, tag <strong>@broskipetfood</strong> + <strong>#MyBroski</strong> and get on the <a href="/bros/">Top Bros</a> board.</>
+                  : <>Post your bro with the pack on Instagram, tag <strong>@broskipetfood</strong> + <strong>#MyBroski</strong> and get on the <a href="/bros/">Top Bros</a> board.</>}
+              </div>
 
               <div className="bk-done-summary">
                 <p>We are packing your order in Nangloi. It will arrive during your selected slot: <strong>{orderConfirmed.slot}</strong>.</p>

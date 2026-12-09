@@ -218,36 +218,26 @@ export default function BroskiDock() {
           <span>Feedback</span>
         </a>
 
-        <a
-          href="#story"
-          data-dock
-          className={`dock-item ${activeItem === 'story' ? 'is-active' : ''}`}
-          onClick={(e) => { e.preventDefault(); scrollTo('#story', 'story'); }}
-        >
+        <a href="/bro-guide/" data-dock className="dock-item">
           <span className="glyph" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
               <path d="M6 6h10M6 10h10" />
             </svg>
           </span>
-          <span className="dock-txt-desk">Our story</span>
-          <span className="dock-txt-mob">Story</span>
+          <span className="dock-txt-desk">Bro Guide</span>
+          <span className="dock-txt-mob">Guide</span>
         </a>
 
-        <a
-          href="#faq"
-          data-dock
-          className={`dock-item ${activeItem === 'faq' ? 'is-active' : ''}`}
-          onClick={(e) => { e.preventDefault(); scrollTo('#faq', 'faq'); }}
-        >
+        <a href="/bros/" data-dock className="dock-item">
           <span className="glyph" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
+              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+              <path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3" />
             </svg>
           </span>
-          <span className="dock-txt-desk">Good to know</span>
-          <span className="dock-txt-mob">FAQ</span>
+          <span className="dock-txt-desk">Top Bros</span>
+          <span className="dock-txt-mob">Bros</span>
         </a>
       </nav>
     </div>

@@ -1,3 +1,4 @@
+import './fonts.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
@@ -11,7 +12,7 @@ import BroskiDock from './BroskiDock.jsx';
 import Intro from './Intro.jsx';
 import './liquid-dock.css';
 import { LaunchBanner, ProductCards, SiteFooter, waLink } from './broski/BroskiHome';
-import Experience from './Experience.jsx';
+import { BroCodeSection, BroPointsBand, TopBrosStrip } from './broski/BroCode.jsx';
 import BroskiWordmark from './BroskiWordmark.jsx';
 import './broski/broski-home.css';
 import './polish.css';
@@ -98,13 +99,13 @@ function HeroMedia() {
               playsInline
               controls
               data-user-playing="true"
-              aria-label="Official BROSKI product motion ad showcasing 400g trial pouches"
+              aria-label="BROSKI Bro Bites and Bro Mix 400 g pouches"
             />
           ) : (
             <>
               <img
                 src="/broski-hero-mobile-poster.webp"
-                alt="Official BROSKI product motion ad showcasing 400g trial pouches"
+                alt="BROSKI Bro Bites and Bro Mix 400 g pouches"
                 className="cinema-image"
                 width="720"
                 height="720"
@@ -134,7 +135,7 @@ function HeroMedia() {
               playsInline
               loop
               preload="metadata"
-              aria-label="Official BROSKI product motion ad showcasing 400g trial pouches"
+              aria-label="BROSKI Bro Bites and Bro Mix 400 g pouches"
             >
               <source src="/broski-product-motion-ad-720.mp4" type="video/mp4" />
             </video>
@@ -165,13 +166,13 @@ function HeroMedia() {
         )}
         {!isPlayingMobile && (
           <>
-            <div className="video-live-pill" aria-label="Moments in motion">
+            <div className="video-live-pill" aria-label="Now delivering in West Delhi">
               <span className="live-dot" />
-              <span>Moments in Motion</span>
+              <span>Now delivering · West Delhi</span>
             </div>
             <div className="cinema-caption">
-              <span>AUTHENTIC TRIAL PACKS</span>
-              <p>Sealed for your<br /><em>best bro.</em></p>
+              <span>THE BRO CODE</span>
+              <p>Treat right,<br /><em>bro.</em></p>
             </div>
           </>
         )}
@@ -255,13 +256,11 @@ function App() {
         <span className="concept-watermark">Est. 2026 · West Delhi</span>
         <nav className={menu ? 'open' : ''} id="main-navigation" aria-label="Main navigation">
           <a href="#shop" onClick={() => setMenu(false)} style={{ '--i': 0 }}>Shop</a>
-          <a href="/sample/" onClick={() => setMenu(false)} style={{ '--i': 1 }}>Free sample</a>
-          <a href="/offers/" onClick={() => setMenu(false)} style={{ '--i': 2 }}>Bro Perks</a>
-          <a href="/r/" onClick={() => setMenu(false)} style={{ '--i': 3 }}>Feedback</a>
+          <a href="/bro-guide/" onClick={() => setMenu(false)} style={{ '--i': 1 }}>Bro Guide</a>
+          <a href="/bros/" onClick={() => setMenu(false)} style={{ '--i': 2 }}>Top Bros</a>
+          <a href="/offers/" onClick={() => setMenu(false)} style={{ '--i': 3 }}>Bro Perks</a>
           <a href="/points/" onClick={() => setMenu(false)} style={{ '--i': 4 }}>My points</a>
-          <a href="#story" onClick={() => setMenu(false)} style={{ '--i': 5 }}>Our story</a>
-          <a href="#faq" onClick={() => setMenu(false)} style={{ '--i': 6 }}>Good to know</a>
-          <a href="/?intro=1" onClick={() => { try { sessionStorage.removeItem('broski-intro-seen'); } catch {} }} style={{ '--i': 7 }}>Watch intro ↺</a>
+          <a href="/r/" onClick={() => setMenu(false)} style={{ '--i': 5 }}>Feedback</a>
         </nav>
         <div className="nav-actions">
           <button
@@ -333,8 +332,8 @@ function App() {
           </div>
         </section>
 
-        <div className="ticker" role="img" aria-label="For happy dogs and everyday adventures">
-          <span aria-hidden="true">SMALL BITES</span><Bone aria-hidden="true" /><span aria-hidden="true">BIG FEELINGS</span><Bone aria-hidden="true" /><span aria-hidden="true">HAPPY TAILS</span><Bone aria-hidden="true" /><span aria-hidden="true">EVERYDAY ADVENTURES</span><Bone aria-hidden="true" /><span aria-hidden="true">SMALL BITES</span>
+        <div className="ticker" role="img" aria-label="The Bro Code: treat right, earn it together, bros show up">
+          <span aria-hidden="true">TREAT RIGHT</span><Bone aria-hidden="true" /><span aria-hidden="true">EARN IT TOGETHER</span><Bone aria-hidden="true" /><span aria-hidden="true">BROS SHOW UP</span><Bone aria-hidden="true" /><span aria-hidden="true">#MYBROSKI</span><Bone aria-hidden="true" /><span aria-hidden="true">TREAT RIGHT</span>
         </div>
 
         <ProductCards />
@@ -352,8 +351,7 @@ function App() {
           <div className="story-copy">
             <div className="eyebrow">BEST FRIENDS. BETTER RITUALS.</div>
             <h2>They make life<br />better. Let's return<br /><span className="serif">the favour.</span></h2>
-            <p>The morning walk. The welcome-home dance. That hopeful look when a cupboard opens. We’re here for the little rituals that make a life with dogs so good.</p>
-            <p>Broski is for the friend who is always up for a walk, always happy to see you, and always convinced the next biscuit is theirs. Treats for your best bro. It’s that simple.</p>
+            <p>The morning walk. The welcome-home dance. That hopeful look when a cupboard opens. BROSKI started in Nangloi for the friend who is always up for a walk and always sure the next biscuit is his. Packed by hand in West Delhi, delivered by us.</p>
             {C().FOUNDER_NOTE && (
               <p className="bk-founder">
                 {C().FOUNDER_PHOTO && (
@@ -374,30 +372,11 @@ function App() {
           </div>
         </section>
 
-        <section className="ritual section">
-          <div className="eyebrow">THERE’S ALWAYS A REASON</div>
-          <h2>Good moments.<br /><span className="serif">Great company.</span></h2>
-          <div className="ritual-grid">
-            <article>
-              <span className="ritual-icon">01 <Bone /></span>
-              <h3>The little victories</h3>
-              <p>For learning a new trick, taking a brave step, or finally getting that “stay”.</p>
-              <a className="text-link" href="#shop">Explore Bro Mix – Happy Mix ↗</a>
-            </article>
-            <article>
-              <span className="ritual-icon">02 <Icon type="paw" /></span>
-              <h3>The everyday adventures</h3>
-              <p>A pocket-sized companion for familiar paths and brand-new sniffing spots.</p>
-              <a className="text-link" href="#shop">Pack a little happy ↗</a>
-            </article>
-            <article>
-              <span className="ritual-icon">03 <span>♡</span></span>
-              <h3>The just-because days</h3>
-              <p>No tricks required. Sometimes being your favourite dog is more than enough.</p>
-              <a className="text-link" href="#shop">Explore Bro Bites – Classic Crunch ↗</a>
-            </article>
-          </div>
-        </section>
+        <BroCodeSection />
+
+        <TopBrosStrip />
+
+        <BroPointsBand />
 
         {C().REVIEWS && C().REVIEWS.length > 0 ? (
           <section className="ritual section reviews-section">
@@ -445,8 +424,10 @@ function App() {
             {[
               ['When can I buy Broski?', "Available now in Nangloi (110041) – tap Order now on any pack for free delivery today or tomorrow. Pay online via Cashfree (UPI, Cards & NetBanking) or Cash/UPI on delivery."],
               ['How do I order?', 'Tap "Order now" on any pack to checkout online. Enter your delivery details in Nangloi (110041) and pay online via Cashfree (UPI, Cards & NetBanking) or Cash/UPI at your door.'],
-              ["What's in the treats?", 'Every ingredient is printed transparently on our back label: Bro Bites (Classic Crunch) contains Real Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Permitted Colours. Bro Mix (Happy Mix) contains Chicken Powder, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Colour. Both contain chicken and egg. Complementary pet treat – break into pieces for smaller dogs and always keep fresh water nearby.'],
+              ["What's in the treats?", 'Every ingredient is printed transparently on our back label: Bro Bites (Classic Crunch) contains Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Permitted Colours. Bro Mix (Happy Mix) contains Chicken Powder, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Colour. Both contain chicken and egg. Complementary pet treat – break into pieces for smaller dogs and always keep fresh water nearby.'],
               ['How does delivery work?', 'We deliver via Nangloi Express (110041). Free delivery on all orders, arriving today or tomorrow in your selected slot (11 am – 2 pm or 4 pm – 8 pm). Other areas can join our waitlist.'],
+              ['How many treats can my dog have in a day?', 'A treat is extra, not a meal. A common feeding guideline is to keep treats under about 10% of what your dog eats in a day, and less if he also gets roti or other snacks. Our Bro Guide has a simple calculator by weight: broskipetfood.com/bro-guide/. Break biscuits into pieces for small dogs and always keep fresh water nearby.'],
+              ['How do Bro Points work?', 'You get 1 Bro Point for every ₹10 on each delivered order. Check your balance on the My points page with your phone number and BROSKI code (you get the code with your first order).'],
               ['How do I contact customer support?', 'Message us on WhatsApp (tap the WhatsApp button) or email support@broskipetfood.com (Mon–Sat, 10 am – 7 pm).'],
               ['I run a pet shop – can I stock Broski?', "WhatsApp us or email at support@broskipetfood.com; we'll share trade terms and drop off complimentary tasting packs."]
             ].map(([q, a]) => (
@@ -458,27 +439,6 @@ function App() {
           </div>
         </section>
 
-        <Experience onShop={() => document.querySelector('#shop')?.scrollIntoView({ behavior: 'smooth' })} />
-
-        <section className="newsletter section">
-          <div>
-            <span className="eyebrow">LET’S STAY IN THE LOOP</span>
-            <h2>Get offers on WhatsApp</h2>
-            <p>New flavours and Bro Perks, straight to your chat. No spam.</p>
-          </div>
-          <div style={{ marginTop: '20px' }}>
-            <a
-              className="button"
-              href={waLink('Hi BROSKI! Please add me to offers.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}
-            >
-              <span>Get offers on WhatsApp</span>
-              <Icon type="arrow" />
-            </a>
-          </div>
-        </section>
       </main>
 
       <SiteFooter />

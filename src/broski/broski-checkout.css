@@ -780,3 +780,7 @@ button.bk-btn-primary:disabled {
     transform: none !important;
   }
 }
+
+/* 9 Dec 2026 – bro name + Top Bros nudge on confirmation */
+.bk-done-bro{margin:14px auto 4px;max-width:420px;padding:12px 14px;border-radius:14px;background:#fbf3df;border:1px dashed #d9b86a;color:#5a3a26;font-size:13.5px;line-height:1.5;text-align:center}
+.bk-done-bro a{color:#a8452a;font-weight:700}

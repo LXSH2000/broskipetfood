@@ -256,6 +256,7 @@ export function ProductCards() {
           </article>
         ))}
       </div>
+      <p className="bk-shop__swipe-hint" aria-hidden="true">Swipe for Bro Mix and the Combo →</p>
       {UNIT_PRICE_LINE && <p className="bk-shop__unit">{UNIT_PRICE_LINE}</p>}
       <p style={{ textAlign: 'center', margin: '8px auto 0', fontSize: '14px', color: 'var(--bk-brown-2)' }}>
         Not sure which one? <a className="text-link" href="/sample/?utm_source=site&utm_medium=shop" onClick={() => { try { window.BroskiAnalytics?.trackEvent('sample_cta_click', { place: 'shop' }); } catch {} }}>Try a free taste pack first →</a>
@@ -263,8 +264,10 @@ export function ProductCards() {
 
       {/* Product Details Section (Legal Metrology & E-Commerce Rules) */}
       {/* Product details (statutory legal metrology & consumer care) */}
-      <div className="bk-details-card">
-        <h4 className="bk-details-title">Product Details</h4>
+      <PincodeChecker onOpenOrder={openGateway} />
+
+      <details className="bk-details-card">
+        <summary className="bk-details-title">Product details <span aria-hidden="true">+</span></summary>
         <dl className="bk-details">
           <div className="bk-details-row">
             <dt>Packed & marketed by:</dt>
@@ -290,9 +293,7 @@ export function ProductCards() {
             </dd>
           </div>
         </dl>
-      </div>
-
-      <PincodeChecker onOpenOrder={openGateway} />
+      </details>
 
       {/* Honest 3-point transparency (F1) */}
       <div className="bk-transparency-card">
@@ -323,8 +324,8 @@ export function ProductCards() {
                 <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
               </svg>
             </span>
-            <strong>A treat, not a meal – keep fresh water nearby</strong>
-            <p>Crunchy reward biscuits for training and treat time. A treat, not a meal – always keep fresh water nearby.</p>
+            <strong>Treat right – a treat, not a meal</strong>
+            <p>See how many a day for your bro in our <a className="text-link" href="/bro-guide/">Bro Guide</a>. Keep fresh water nearby.</p>
           </div>
         </div>
       </div>
@@ -399,6 +400,8 @@ export function SiteFooter() {
           <a href="/#shop">Shop treats</a>
           <a href="/sample/">Free sample</a>
           <a href="/points/">My points</a>
+          <a href="/bro-guide/">Bro Guide</a>
+          <a href="/bros/">Top Bros</a>
           <a href="/#story">Our story</a>
           <a href="/#faq">FAQs</a>
           <a href="/offers/">Bro Perks</a>
