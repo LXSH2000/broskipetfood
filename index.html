@@ -63,17 +63,16 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
   <link rel="manifest" href="/site.webmanifest"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Gaegu:wght@400;700&display=swap"/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Gaegu:wght@400;700&display=swap" rel="stylesheet"/>
+  <!-- Fonts are self-hosted (bundled by Vite from @fontsource) – no third-party font request -->
 
   <!-- Shared configuration & UTM Analytics Engine -->
+  <link rel="stylesheet" href="/bro-voice.css"/>
   <script src="/config.js"></script>
+  <script defer src="/bro-motion.js"></script>
   <script defer src="/portal-shared.js"></script>
   <script defer src="/analytics.js"></script>
-  <!-- Cashfree Payment Gateway SDK -->
-  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <!-- Cashfree SDK now loads only when the checkout opens (see BroskiCheckoutGateway) -->
+  <link rel="dns-prefetch" href="https://sdk.cashfree.com"/>
 
   <!-- Google Analytics 4 (GA4) config via Google Tag -->
   <script>
@@ -198,7 +197,7 @@
             "name": "What's in the treats?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Every ingredient is printed transparently on our back label: Bro Bites (Classic Crunch) contains Real Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Permitted Colours. Bro Mix (Happy Mix) contains Chicken Powder, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Colour. Both contain chicken and egg. Complementary pet treat – break into pieces for smaller dogs and always keep fresh water nearby."
+              "text": "Every ingredient is printed transparently on our back label: Bro Bites (Classic Crunch) contains Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Permitted Colours. Bro Mix (Happy Mix) contains Chicken Powder, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, and Colour. Both contain chicken and egg. Complementary pet treat – break into pieces for smaller dogs and always keep fresh water nearby."
             }
           },
           {
@@ -207,6 +206,22 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "We deliver in West Delhi to start. Delivery day and any charge are confirmed by WhatsApp or email before you pay."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many treats can my dog have in a day?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A treat is extra, not a meal. A common feeding guideline is to keep treats under about 10% of what your dog eats in a day. The BROSKI Bro Guide has a simple calculator by weight at https://broskipetfood.com/bro-guide/."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do Bro Points work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You get 1 Bro Point for every ₹10 on each delivered order. Check your balance on https://broskipetfood.com/points/ with your phone number and BROSKI code."
             }
           },
           {
@@ -242,10 +257,10 @@
     }
   });
   </script>
-  <script type="module" crossorigin src="/assets/main-Cg2d4u4b.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/BroskiHome-DXIRukrX.js">
-  <link rel="stylesheet" crossorigin href="/assets/BroskiHome-C8C7bGKB.css">
-  <link rel="stylesheet" crossorigin href="/assets/main-Ddu4RhWs.css">
+  <script type="module" crossorigin src="/assets/main-DVHVhquQ.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/BroskiHome-B61TjgRy.js">
+  <link rel="stylesheet" crossorigin href="/assets/BroskiHome-BABK9PHZ.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-BSPEeSyr.css">
 </head>
 <body>
   <noscript>
@@ -255,6 +270,6 @@
       <p>Order online with Cash/UPI on delivery or contact: <a href="mailto:support@broskipetfood.com">support@broskipetfood.com</a></p>
     </div>
   </noscript>
-  <div id="root"></div>
+  <div id="root"></div>
 </body>
 </html>

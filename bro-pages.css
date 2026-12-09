@@ -1,0 +1,83 @@
+/* BROSKI – Bro Guide + Top Bros pages (9 Dec 2026). Builds on broski-pages.css, same palette. */
+.bk-card-title { display:flex; align-items:center; gap:10px; margin-top:0; }
+.bk-card-title .bk-num { flex:none; width:34px; height:34px; border-radius:50%; background:var(--cream); border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-size:15px; }
+.bro-jump { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 6px; }
+.bro-jump a { text-decoration:none; color:var(--brown); border:1.5px solid var(--line); background:var(--paper); border-radius:999px; padding:10px 16px; min-height:44px; display:inline-flex; align-items:center; font:600 14px/1 "Outfit",sans-serif; }
+.bro-jump a:hover { border-color:var(--brown); }
+
+.bro-calc__row { margin:16px 0; }
+.bro-range { -webkit-appearance:none; appearance:none; width:100%; height:8px; border-radius:999px; background:linear-gradient(90deg,var(--rust) var(--fill,17%),var(--line) var(--fill,17%)); outline-offset:6px; margin:14px 0 6px; }
+.bro-range::-webkit-slider-thumb { -webkit-appearance:none; width:30px; height:30px; border-radius:50%; background:var(--brown); border:4px solid #fff7e9; box-shadow:0 2px 8px rgba(53,32,22,.25); cursor:pointer; }
+.bro-range::-moz-range-thumb { width:26px; height:26px; border-radius:50%; background:var(--brown); border:4px solid #fff7e9; cursor:pointer; }
+.bro-range__scale { display:flex; justify-content:space-between; font-size:12px; color:var(--brown-2); }
+.bro-calc output { font-weight:800; color:var(--rust-dark); }
+
+.bro-result { background:var(--brown); color:#fff7e9; border-radius:var(--radius); padding:20px 22px; margin:18px 0 10px; text-align:center; }
+.bro-result__label { font:600 14px/1.3 "Outfit",sans-serif; letter-spacing:.06em; text-transform:uppercase; opacity:.8; }
+.bro-result__big { font:800 54px/1.05 "Outfit",sans-serif; margin:6px 0 4px; color:#fff; }
+.bro-result__big small { font:600 16px/1 "DM Sans",sans-serif; opacity:.85; }
+.bro-result__sub { font-size:14px; color:var(--mustard); }
+.bro-note { font-size:13px; color:var(--brown-2); background:#fff3d6; border:1px solid #f1d58e; border-radius:12px; padding:8px 12px; margin:0 0 12px !important; }
+.bro-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 12px; }
+.bro-actions .bk-btn + .bk-btn { margin-top:0; }
+
+.bro-week { list-style:none; padding:0; margin:14px 0; display:grid; gap:8px; }
+.bro-week label { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; min-height:56px; }
+.bro-week input { width:22px; height:22px; accent-color:var(--rust); flex:none; }
+.bro-week__day { font:800 14px/1 "Outfit",sans-serif; width:38px; flex:none; color:var(--brown-2); text-transform:uppercase; letter-spacing:.04em; }
+.bro-week__task { font-size:15px; line-height:1.4; }
+.bro-week li.is-today label { border-color:var(--mustard); background:#fffaf0; box-shadow:0 0 0 3px rgba(226,167,46,.18); }
+.bro-week li.is-today .bro-week__day::after { content:"today"; display:block; font:600 10px/1.4 "DM Sans",sans-serif; color:var(--rust); text-transform:none; letter-spacing:0; }
+.bro-week input:checked ~ .bro-week__task { color:var(--brown-2); text-decoration:line-through; text-decoration-color:rgba(184,69,43,.5); }
+.bro-week__done { background:#f3faf7; border:1px solid #b9e0cb; border-radius:14px; padding:14px 16px; margin:10px 0; font-size:15px; }
+.bro-week__done .bk-btn { margin-top:12px; }
+.bro-tips { padding-left:20px; margin:8px 0 18px; }
+.bro-tips li { margin:0 0 10px; }
+
+.bro-countdown { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:10px 18px; font-size:14px; }
+.bro-countdown__label { font:700 13px/1 "Outfit",sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--rust-dark); }
+.bro-h2 { margin-top:32px; }
+.bro-board { list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; }
+.bro-row { display:flex; align-items:center; gap:12px; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:10px 14px; }
+.bro-row.is-first { border-color:var(--mustard); background:#fffaf0; }
+.bro-row__rank { width:34px; text-align:center; font:800 16px/1 "Outfit",sans-serif; color:var(--brown-2); flex:none; }
+.bro-row img, .bro-row__ph { width:56px; height:56px; border-radius:50%; object-fit:cover; flex:none; background:#efe4d0; display:grid; place-items:center; font-size:26px; }
+.bro-row__who { display:flex; flex-direction:column; flex:1; min-width:0; }
+.bro-row__who strong { font:700 17px/1.2 "Outfit",sans-serif; }
+.bro-row__who span { font-size:13px; color:var(--brown-2); }
+.bro-row__score { font:800 18px/1 "Outfit",sans-serif; color:var(--rust-dark); }
+.bro-row__score::after { content:" pts"; font:600 12px/1 "DM Sans",sans-serif; color:var(--brown-2); }
+.bro-empty { border:1.5px dashed #d9c7a6; border-radius:var(--radius); padding:22px 20px; text-align:center; background:rgba(251,247,239,.7); margin:12px 0; }
+.bro-empty__paw { font-size:34px; margin-bottom:4px; }
+.bro-empty p { margin:0 0 14px; color:var(--brown-2); }
+.bro-empty--wall p { margin:0; }
+.bro-score td:nth-child(2) { font-weight:800; color:var(--rust-dark); white-space:nowrap; }
+.bro-score td:nth-child(3) { white-space:nowrap; color:var(--brown-2); }
+.bro-wall { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.bro-wall figure { margin:0; background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.bro-wall img { width:100%; aspect-ratio:1/1; object-fit:cover; }
+.bro-wall figcaption { font-size:12.5px; padding:6px 8px; color:var(--brown-2); }
+.bro-hall { padding-left:18px; }
+.bro-hall span { color:var(--brown-2); font-size:13px; }
+.bro-join .bk-btn + .bk-btn { margin-top:10px; }
+@media (max-width:480px) {
+  .bro-actions { grid-template-columns:1fr; }
+  .bro-wall { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bro-result__big { font-size:46px; }
+}
+
+/* Bro voice motion bits (9 Dec) */
+.bro-result{position:relative;overflow:hidden}
+.bro-result__bone{position:absolute;top:14px;right:16px;color:var(--mustard);opacity:.9}
+.bro-week label{position:relative}
+.bro-week__stamp{position:absolute;right:12px;top:50%;width:30px;height:30px;margin-top:-15px;opacity:0;color:var(--rust);pointer-events:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='5' ry='4'/%3E%3Cellipse cx='5' cy='10' rx='2' ry='3' transform='rotate(-25 5 10)'/%3E%3Cellipse cx='10' cy='6' rx='2' ry='3'/%3E%3Cellipse cx='16' cy='6' rx='2' ry='3'/%3E%3Cellipse cx='20' cy='11' rx='2' ry='3' transform='rotate(25 20 11)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='5' ry='4'/%3E%3Cellipse cx='5' cy='10' rx='2' ry='3' transform='rotate(-25 5 10)'/%3E%3Cellipse cx='10' cy='6' rx='2' ry='3'/%3E%3Cellipse cx='16' cy='6' rx='2' ry='3'/%3E%3Cellipse cx='20' cy='11' rx='2' ry='3' transform='rotate(25 20 11)'/%3E%3C/svg%3E") center/contain no-repeat}
+.bro-week input:checked ~ .bro-week__stamp{opacity:.35;transform:rotate(-14deg)}
+.bro-week li.is-stamped .bro-week__stamp{animation:bro-stamp-in .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bro-stamp-in{0%{opacity:0;transform:scale(2.2) rotate(-30deg)}100%{opacity:.35;transform:scale(1) rotate(-14deg)}}
+.bro-week__task{padding-right:34px}
+.bro-ghosts{display:flex;justify-content:center;gap:12px;margin:4px 0 14px}
+.bro-ghosts span{width:84px;background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:6px 6px 8px;font:800 13px/1 "Outfit",sans-serif;color:var(--brown-2);box-shadow:0 8px 20px rgba(53,32,22,.08);display:flex;flex-direction:column;gap:6px;align-items:center}
+.bro-ghosts b{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:8px;background:repeating-linear-gradient(-45deg,#efe4d0 0 10px,#f4ebdb 10px 20px);font:700 30px/1 "Gaegu",cursive;color:var(--rust)}
+@media (prefers-reduced-motion:reduce){.bro-week li.is-stamped .bro-week__stamp{animation:none}}
+.bk-card-title .bk-num{font:700 15px/1 "Outfit",sans-serif !important;letter-spacing:0}
+.bro-result__bone{top:auto;bottom:12px;right:14px;opacity:.55}

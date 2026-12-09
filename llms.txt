@@ -3,6 +3,7 @@
 > Crunchy dog biscuits from Nangloi, West Delhi – 110041. Treats for your best bro.
 
 ## Brand Overview
+- Identity: "The Bro Code – treat right, bro." Treats are earned together; BROSKI tells owners how many treats a day, gives a weekly Bro Week plan, and runs the Top Bros board. Bro Points: 1 point per ₹10 on delivered orders.
 BROSKI is a dog biscuit brand founded by Lakshay, based in Nangloi, West Delhi – 110041. We make crunchy dog biscuits for training and treat time.
 
 - **Founder:** Lakshay
@@ -18,7 +19,7 @@ BROSKI is a dog biscuit brand founded by Lakshay, based in Nangloi, West Delhi �
 - **Free Taste Pack:** Complimentary 50 g taste pack.
 
 ## Ingredients
-- **Bro Bites – Classic Crunch:** Real Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Permitted Colours.
+- **Bro Bites – Classic Crunch:** Chicken, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Permitted Colours.
 - **Bro Mix – Happy Mix:** Chicken Powder, Egg Powder, Whole Wheat Flour, Rice Flour, Corn Flour, Fish Oil, Vegetable Oil, Sodium Bicarbonate, Flavours, Colour.
 - Both products contain chicken and egg.
 
@@ -40,6 +41,8 @@ BROSKI is a dog biscuit brand founded by Lakshay, based in Nangloi, West Delhi �
 
 ## Pages
 - Home: https://broskipetfood.com/
+- Bro Guide (treat calculator by dog weight + 7-day Bro Week plan): https://broskipetfood.com/bro-guide/
+- Top Bros (weekly West Delhi dog leaderboard + Bro Wall): https://broskipetfood.com/bros/
 - Offers: https://broskipetfood.com/offers/
 - Free Sample: https://broskipetfood.com/sample/
 - Points & Rewards: https://broskipetfood.com/points/

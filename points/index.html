@@ -24,6 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Gaegu:wght@700&display=swap">
 <link rel="stylesheet" href="/broski-pages.css">
+<link rel="stylesheet" href="/bro-voice.css">
+<script defer src="/bro-motion.js"></script>
 <!-- Google tag (gtag.js) -->
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -58,17 +60,26 @@ fbq('track', 'PageView');
     <button type="button" class="bk-menu-btn" aria-expanded="false" aria-controls="bk-nav" aria-label="Toggle menu">Menu</button>
     <nav id="bk-nav" class="bk-nav" aria-label="Main">
       <a href="/#shop">Shop</a>
-      <a href="/sample/">Free sample</a>
-      <a href="/points/">My points</a>
+      <a href="/bro-guide/">Bro Guide</a>
+      <a href="/bros/">Top Bros</a>
       <a href="/offers/">Bro Perks</a>
+      <a href="/points/">My points</a>
       <a href="/r/">Feedback</a>
     </nav>
   </header>
 
   <main id="main">
     <span class="bk-eyebrow">Customer Loyalty Hub</span>
-    <h1>My BROSKI</h1>
+    <h1>My <span class="bro-accent">BROSKI.</span></h1>
     <p class="bk-lead">Track your loyalty points balance, free sample status and past orders.</p>
+    <details class="bk-card" style="padding:14px 18px;">
+      <summary style="font:700 16px/1.3 'Outfit',sans-serif; cursor:pointer; min-height:44px; display:flex; align-items:center;">How Bro Points work</summary>
+      <ul class="bk-steps" style="margin-top:10px;">
+        <li><strong>1 Bro Point for every ₹10</strong> on each delivered order. Added automatically once your order is delivered.</li>
+        <li>Your <strong>BROSKI code</strong> comes with your first order. Keep it safe: you need it with your phone number to see your points.</li>
+        <li><strong>Refer a bro:</strong> your friend mentions your dog’s name on their first order and gets a free 50 g taste pack.</li>
+      </ul>
+    </details>
 
     <!-- Recent Orders from localStorage (if any) -->
     <div id="recentOrdersCard" class="bk-card" style="display:none; margin-bottom:20px; background:#fffdf8; border:1.5px solid var(--line);">
