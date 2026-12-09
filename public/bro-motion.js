@@ -67,7 +67,7 @@
       watch(el);
     });
     document.querySelectorAll('.bro-paws:not([data-bv])').forEach(function (el) { el.setAttribute('data-bv', ''); paws(el); watch(el); });
-    document.querySelectorAll('[data-bro-reveal]:not([data-bv]), [data-count]:not([data-bv]), .bro-wag:not([data-bv]), .bro-wag-zone:not([data-bv])').forEach(function (el) {
+    document.querySelectorAll('[data-bro-reveal]:not([data-bv]), [data-count]:not([data-bv]), .bro-wag:not([data-bv]), .bro-wag-zone:not([data-bv]), .bk-pcard:not([data-bv])').forEach(function (el) {
       el.setAttribute('data-bv', ''); watch(el);
     });
   }

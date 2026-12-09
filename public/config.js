@@ -52,6 +52,7 @@ window.BROSKI_CONFIG = {
     {
       id: 'bro-bites',
       title: 'Bro Bites – Classic Crunch',
+      line: 'The everyday good-boy crunch. Bone-shaped, chicken & egg.',
       note: 'Yellow pack',
       size: '400 g',
       price: 149,
@@ -66,6 +67,7 @@ window.BROSKI_CONFIG = {
     {
       id: 'bro-mix',
       title: 'Bro Mix – Happy Mix',
+      line: 'A colourful mix for happy-tail days.',
       note: 'White pack',
       size: '400 g',
       price: 179,
@@ -80,6 +82,7 @@ window.BROSKI_CONFIG = {
     {
       id: 'combo',
       title: 'Bro Combo',
+      line: 'Both packs, because why choose. 10% off.',
       note: '1 Classic Crunch + 1 Happy Mix',
       size: '2 × 400 g',
       price: 295,

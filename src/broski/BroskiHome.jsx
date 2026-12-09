@@ -156,6 +156,7 @@ export function ProductCards() {
   const nv = PRODUCTS.find((p) => p.id === 'bro-bites');
   const mx = PRODUCTS.find((p) => p.id === 'bro-mix');
   const [gatewayConfig, setGatewayConfig] = useState(null);
+  const [flips, setFlips] = useState({});
 
   const openGateway = (opts = {}) => {
     const config = typeof opts === 'string'
@@ -196,65 +197,99 @@ export function ProductCards() {
       </div>
 
       <div className="bk-shop__grid">
-        {PRODUCTS.map((p) => (
-          <article key={p.id} className={`bk-pcard ${p.id === 'combo' ? 'bk-pcard--combo' : ''}`}>
-            <div className="bk-pcard__img">
-              {p.img ? (
-                <img
-                  src={p.img}
-                  srcSet={`${p.img400 || p.img} 400w, ${p.img} 764w`}
-                  sizes="(max-width: 700px) 90vw, 360px"
-                  alt={p.alt}
-                  width="600"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <div className="bk-pcard__duo" aria-hidden="true">
-                  {nv && <img src={nv.img} alt="" width="300" height="300" loading="lazy" decoding="async" />}
-                  {mx && <img src={mx.img} alt="" width="300" height="300" loading="lazy" decoding="async" />}
-                </div>
-              )}
-              {p.badge ? <span className="bk-pcard__save">{p.badge}</span> : null}
-            </div>
-            <div className="bk-pcard__body">
-              <h3>{p.title}</h3>
-              <p className="bk-pcard__note">{p.note} · {p.size}</p>
-              {p.ingredients && (
-                <details className="bk-inside" onToggle={(e) => { if (e.currentTarget.open) try { window.BroskiAnalytics?.trackEvent('ingredients_open', { product: p.id }); } catch {} }}>
-                  <summary>What's inside <span aria-hidden="true">+</span></summary>
-                  <p>{p.ingredients}</p>
-                  <p><strong>{p.allergens}</strong> A treat, not a meal – follow the guide on the pack.</p>
-                </details>
-              )}
-              <p className="bk-pcard__price">
-                <strong>₹{p.price}</strong> <span>MRP incl. of all taxes</span>
-              </p>
-
-              <div className="bk-card-cta-group">
-                <button
-                  type="button"
-                  className="bk-h-btn bk-h-btn--order"
-                  onClick={() => openGateway({ product: p.id, step: 1 })}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{marginRight: '6px'}}>
-                    <path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>
-                  </svg>
-                  Order now
+        {PRODUCTS.map((p) => {
+          const flipped = !!flips[p.id];
+          const nameParts = (p.title || '').split(' – ');
+          const toggle = () => {
+            setFlips((f) => ({ ...f, [p.id]: !f[p.id] }));
+            if (!flipped) { try { window.BroskiAnalytics?.trackEvent('label_flip', { product: p.id }); } catch {} }
+          };
+          return (
+          <article key={p.id} className={`bk-pcard bk-pcard--flip ${p.id === 'combo' ? 'bk-pcard--combo' : ''}`}>
+            <div className={`bk-pcard__inner ${flipped ? 'is-flipped' : ''}`}>
+              {/* FRONT */}
+              <div className="bk-pcard__face bk-pcard__front" aria-hidden={flipped}>
+                <button type="button" className="bk-pcard__img bk-pcard__imgbtn" onClick={toggle} aria-label={`See the ${p.title} label`} tabIndex={flipped ? -1 : 0}>
+                  {p.img ? (
+                    <img
+                      src={p.img}
+                      srcSet={`${p.img400 || p.img} 400w, ${p.img} 764w`}
+                      sizes="(max-width: 700px) 90vw, 360px"
+                      alt={p.alt}
+                      width="600"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div className="bk-pcard__duo" aria-hidden="true">
+                      {nv && <img src={nv.img} alt="" width="300" height="300" loading="lazy" decoding="async" />}
+                      {mx && <img src={mx.img} alt="" width="300" height="300" loading="lazy" decoding="async" />}
+                    </div>
+                  )}
+                  {p.badge ? <span className="bk-pcard__save">{p.badge}</span> : null}
+                  <span className="bk-pcard__flipchip"><span aria-hidden="true">↻</span> Tap to see the label</span>
                 </button>
-                <a
-                  className="bk-card-wa-link"
-                  href={waLink(p.msg)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>Questions? WhatsApp us</span>
-                </a>
+                <div className="bk-pcard__body">
+                  <div className="bk-pcard__namerow">
+                    <h3 className="bk-pcard__name">{nameParts[0]}</h3>
+                    {nameParts[1] && <span className="bk-pcard__flavour">{nameParts[1]}</span>}
+                  </div>
+                  {p.line && <p className="bk-pcard__line">{p.line}</p>}
+                  <p className="bk-pcard__note">{p.note} · {p.size}</p>
+                  <p className="bk-pcard__price">
+                    <strong>₹{p.price}</strong> <span>MRP incl. of all taxes</span>
+                  </p>
+                  <div className="bk-card-cta-group">
+                    <button
+                      type="button"
+                      className="bk-h-btn bk-h-btn--order"
+                      onClick={() => openGateway({ product: p.id, step: 1 })}
+                      tabIndex={flipped ? -1 : 0}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{marginRight: '6px'}} aria-hidden="true">
+                        <path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>
+                      </svg>
+                      Order now
+                    </button>
+                    <a className="bk-card-wa-link" href={waLink(p.msg)} target="_blank" rel="noopener noreferrer" tabIndex={flipped ? -1 : 0}>
+                      <span>Questions? WhatsApp us</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* BACK – the pack label */}
+              <div className="bk-pcard__face bk-pcard__back" aria-hidden={!flipped}>
+                <div className="bk-label">
+                  <div className="bk-label__top">
+                    <BroskiWordmark height={20} />
+                    <span className="bk-label__net">{p.size}</span>
+                  </div>
+                  <div className="bk-label__name">{nameParts[0]}{nameParts[1] && <em> {nameParts[1]}</em>}</div>
+                  <dl className="bk-label__rows">
+                    <div><dt>Ingredients</dt><dd>{p.ingredients}</dd></div>
+                    <div><dt>Contains</dt><dd>{(p.allergens || '').replace(/^Contains\s*/i, '')}</dd></div>
+                    <div><dt>Use</dt><dd>A treat, not a meal. See how many a day in the <a href="/bro-guide/" tabIndex={flipped ? 0 : -1}>Bro Guide</a>. Break for small dogs, keep fresh water nearby.</dd></div>
+                    <div><dt>Net qty · MRP</dt><dd>{p.size} · ₹{p.price} incl. of all taxes · best before 12 months from packing</dd></div>
+                    <div><dt>Packed &amp; marketed by</dt><dd>BROSKI, Nangloi, West Delhi – 110041</dd></div>
+                    <div><dt>Manufactured by</dt><dd>Scoobee Pet Foods Pvt. Ltd., HSIIDC Industrial Estate, Rai – 131029, Sonepat, Haryana</dd></div>
+                    <div><dt>Origin · Care</dt><dd>India · support@broskipetfood.com</dd></div>
+                  </dl>
+                  <div className="bk-label__foot">
+                    <span className="bk-label__bro">Treat right, bro.</span>
+                    <span className="bk-label__barcode" aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="bk-label__actions">
+                  <button type="button" className="bk-label__back" onClick={toggle} tabIndex={flipped ? 0 : -1}><span aria-hidden="true">↺</span> Flip back</button>
+                  <button type="button" className="bk-h-btn bk-h-btn--order" onClick={() => openGateway({ product: p.id, step: 1 })} tabIndex={flipped ? 0 : -1}>Order · ₹{p.price}</button>
+                </div>
               </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
       <p className="bk-shop__swipe-hint" aria-hidden="true">Swipe for Bro Mix and the Combo →</p>
       {UNIT_PRICE_LINE && <p className="bk-shop__unit">{UNIT_PRICE_LINE}</p>}
@@ -262,38 +297,8 @@ export function ProductCards() {
         Not sure which one? <a className="text-link" href="/sample/?utm_source=site&utm_medium=shop" onClick={() => { try { window.BroskiAnalytics?.trackEvent('sample_cta_click', { place: 'shop' }); } catch {} }}>Try a free taste pack first →</a>
       </p>
 
-      {/* Product Details Section (Legal Metrology & E-Commerce Rules) */}
-      {/* Product details (statutory legal metrology & consumer care) */}
-      <PincodeChecker onOpenOrder={openGateway} />
 
-      <details className="bk-details-card">
-        <summary className="bk-details-title">Product details <span aria-hidden="true">+</span></summary>
-        <dl className="bk-details">
-          <div className="bk-details-row">
-            <dt>Packed & marketed by:</dt>
-            <dd>BROSKI, Nangloi, West Delhi – 110041</dd>
-          </div>
-          <div className="bk-details-row">
-            <dt>Manufactured by:</dt>
-            <dd>Scoobee Pet Foods Pvt. Ltd., HSIIDC Industrial Estate, Rai – 131029, Sonepat, Haryana</dd>
-          </div>
-          <div className="bk-details-row">
-            <dt>Net quantity / MRP:</dt>
-            <dd>400 g · MRP incl. of all taxes · Best before: 12 months from packing (see pack)</dd>
-          </div>
-          <div className="bk-details-row">
-            <dt>Country of origin:</dt>
-            <dd>India</dd>
-          </div>
-          <div className="bk-details-row">
-            <dt>Customer support:</dt>
-            <dd>
-              <a href={waLink(MSG.hello)} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>WhatsApp us</a>
-              {' '}· <a href="mailto:support@broskipetfood.com" className="bk-details-email">support@broskipetfood.com</a> · Mon–Sat, 10 am – 7 pm
-            </dd>
-          </div>
-        </dl>
-      </details>
+      <PincodeChecker onOpenOrder={openGateway} />
 
       {/* Honest 3-point transparency (F1) */}
       <div className="bk-transparency-card">
