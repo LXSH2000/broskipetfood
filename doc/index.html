@@ -15,6 +15,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Gaegu';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/gaegu-latin-700-normal.woff2) format('woff2')}
+.d-thanks{font:700 24px/1.05 'Gaegu',cursive;color:#984b30;transform:rotate(-1.5deg);transform-origin:left;margin:0 0 12px;letter-spacing:-.01em}
+.d-thanks:empty{display:none}
 /* ====== BROSKI tokens (same as the site) ====== */
 :root {
   --cream: #f5efe4;
@@ -868,7 +871,7 @@ table.lines {
 
     <!-- Footer -->
     <footer class="d-foot">
-      <div id="docThankYouLine" style="font-size:12px; font-weight:600; color:var(--brown); margin-bottom:10px;"></div>
+      <div id="docThankYouLine" class="d-thanks"></div>
       <div id="docQuotationTerms" style="font-size:12px; color:var(--muted); margin-bottom:10px; display:none;"></div>
       <div class="foot-grid">
         <div>
