@@ -323,3 +323,186 @@
   hook();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
+
+/* ---------- Orders as cards + order side panel + one-tap WhatsApp (round 2) ---------- */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return (typeof escapeHtml === 'function') ? escapeHtml(String(s == null ? '' : s)) : String(s == null ? '' : s); }
+  function inr(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  function all() { try { return cachedOrders || []; } catch (e) { return []; } }
+  function cust(o) { try { return (cachedCustomers || []).filter(function (c) { return c.id === o.customer_id; })[0] || null; } catch (e) { return null; } }
+  function phone10(o) { var c = cust(o); var p = (c && c.phone) || o.phone || ''; p = String(p).replace(/\D/g, '').slice(-10); return p.length === 10 ? p : ''; }
+  function nameOf(o) { var c = cust(o); var n = (c && c.name) || ''; return n.trim() || 'Customer'; }
+  function first(o) { var n = nameOf(o); return n === 'Customer' ? 'there' : n.split(' ')[0]; }
+  function itemsLine(o) { return (Array.isArray(o.items) ? o.items : []).map(function (it) { return (it.name || 'Item').replace(/ – .*/, '') + ' × ' + (it.qty || 1); }).join(', '); }
+  function ago(ts) {
+    if (!ts) return '';
+    var m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+    return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }
+  var STATUS = { placed: 'New', confirmed: 'Confirmed', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
+  var STEPS = ['placed', 'confirmed', 'out_for_delivery', 'delivered'];
+
+  /* WhatsApp messages in Bro voice. No health claims. */
+  function waText(kind, o) {
+    var no = o.public_no || '', tot = inr(o.total), paid = o.payment_status === 'paid';
+    if (kind === 'confirm') return 'Hi ' + first(o) + '! 🐾 Your BROSKI order ' + no + ' is confirmed.\n' + itemsLine(o) + ' · ' + tot + '\nWe\'ll deliver in the ' + (o.slot || 'next') + ' slot. Treat right, bro!\n– Team BROSKI';
+    if (kind === 'out') return 'Hi ' + first(o) + '! Your BROSKI order ' + no + ' is out for delivery 🛵' + (paid ? '' : '\nPlease keep ' + tot + ' ready (cash or UPI).') + '\nSee you soon, bro!\n– Team BROSKI';
+    if (kind === 'thanks') return 'Delivered! 🎉 Hope your bro loves it, ' + first(o) + '.\nPost a photo with #MyBroski and your dog could make our Top Bros board: https://broskipetfood.com/bros/\n– Team BROSKI';
+    if (kind === 'pay') return 'Hi ' + first(o) + ', a gentle reminder: ' + tot + ' for BROSKI order ' + no + ' is still pending. You can pay by UPI or cash. Thanks, bro!\n– Team BROSKI';
+    return '';
+  }
+  function waUrl(kind, o) { var p = phone10(o); return p ? 'https://wa.me/91' + p + '?text=' + encodeURIComponent(waText(kind, o)) : ''; }
+  function suggestedWa(o) {
+    if (o.status === 'placed' || o.status === 'confirmed') return ['confirm', 'Confirmed', 'WhatsApp: order confirmed'];
+    if (o.status === 'out_for_delivery') return ['out', 'On the way', 'WhatsApp: out for delivery'];
+    if (o.status === 'delivered' && o.payment_status !== 'paid') return ['pay', 'Remind', 'WhatsApp: payment reminder'];
+    if (o.status === 'delivered') return ['thanks', 'Thank you', 'WhatsApp: thank-you + Top Bros'];
+    return null;
+  }
+  function primary(o) {
+    var id = o.id;
+    if (o.status === 'placed') return '<button type="button" class="adm-action-btn adm-action-btn--primary" data-act="setOrderStatus(\'' + id + '\', \'confirmed\')">Confirm</button>';
+    if (o.status === 'confirmed') return '<button type="button" class="adm-action-btn adm-action-btn--rust" data-act="setOrderStatus(\'' + id + '\', \'out_for_delivery\')">Dispatch</button>';
+    if (o.status === 'out_for_delivery') return '<button type="button" class="adm-action-btn adm-action-btn--green" data-act="setOrderStatus(\'' + id + '\', \'delivered\')">Delivered</button>';
+    if (o.status === 'delivered' && o.payment_status !== 'paid') return '<button type="button" class="adm-action-btn adm-action-btn--green" data-act="markOrderPaid(\'' + id + '\', \'cash\')">Mark paid</button>';
+    if (o.status === 'delivered' && !o.bill_no) return '<button type="button" class="adm-action-btn" data-act="adminIssueBill(\'' + id + '\')">Issue bill</button>';
+    return '';
+  }
+  function payChip(o) {
+    if (o.status === 'cancelled') return '';
+    if (o.payment_status === 'paid') return '<span class="hq-pay ok">Paid' + (o.payment_method === 'upi' ? ' online' : '') + '</span>';
+    if (o.online_attempt_at) return '<span class="hq-pay warn">Online payment not finished</span>';
+    return '<span class="hq-pay">Collect ' + inr(o.total) + '</span>';
+  }
+
+  function card(o) {
+    var wa = suggestedWa(o), url = wa && waUrl(wa[0], o);
+    return '<article class="hq-ocard is-' + esc(o.status) + '" data-oid="' + esc(o.id) + '" tabindex="0">' +
+      '<header><b class="no">' + esc(o.public_no || String(o.id).slice(0, 8)) + '</b><span class="bk-badge bk-badge--' + esc(o.status) + '">' + esc(STATUS[o.status] || o.status) + '</span><span class="when">' + esc(ago(o.created_at)) + '</span></header>' +
+      '<div class="who"><b>' + esc(nameOf(o)) + '</b><span>' + esc((o.address || '').slice(0, 60)) + (o.pincode ? ' · ' + esc(o.pincode) : '') + '</span></div>' +
+      '<div class="what">' + esc(itemsLine(o) || '–') + '</div>' +
+      '<div class="money"><b>' + inr(o.total) + '</b>' + payChip(o) + (o.slot ? '<span class="slot">' + esc(o.slot) + '</span>' : '') + '</div>' +
+      '<footer>' + primary(o) +
+      (url ? '<a class="adm-action-btn hq-wa" href="' + url + '" target="_blank" rel="noopener" title="' + esc(wa[2]) + '" data-stop>' + WA + '<span>' + esc(wa[1]) + '</span></a>' : '') +
+      '<button type="button" class="adm-action-btn hq-more" data-open="' + esc(o.id) + '" aria-label="Order details">›</button></footer>' +
+      '</article>';
+  }
+  var WA = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+  function grid(list, emptyText) {
+    if (!list.length) return '<div class="hq-empty-big">' + emptyText + '</div>';
+    return '<div class="hq-ocards">' + list.map(card).join('') + '</div>';
+  }
+
+  function renderOrdersCards() {
+    var wrap = $('ordersTableWrap'); if (!wrap) return;
+    var q = (($('orderSearchInput') || {}).value || '').toLowerCase().trim();
+    var f = ($('orderStatusFilter') || {}).value || 'all';
+    var list = all().filter(function (o) {
+      if (f !== 'all' && o.status !== f) return false;
+      if (!q) return true;
+      var c = cust(o) || {};
+      return [o.public_no, o.address, o.pincode, o.status, c.name, c.phone, c.customer_code, itemsLine(o)].join(' ').toLowerCase().indexOf(q) > -1;
+    });
+    wrap.classList.add('hq-cards-host');
+    wrap.innerHTML = grid(list, 'No orders match. <small>Try another search or status.</small>');
+  }
+  var lastToday = [];
+  function renderTodayCards(orders) {
+    var wrap = $('todayOrdersWrap'); if (!wrap) return;
+    lastToday = orders || [];
+    wrap.classList.add('hq-cards-host');
+    wrap.innerHTML = grid(orders || [], 'No orders yet today. <small>New orders show up here by themselves (checked every 30 seconds).</small>');
+  }
+
+  /* ---------- Side panel ---------- */
+  var openId = null;
+  function ensurePanel() {
+    if ($('hqDrawer')) return;
+    var d = document.createElement('div');
+    d.innerHTML = '<div class="hq-drawer-scrim" id="hqDrawerScrim" hidden></div><aside class="hq-drawer" id="hqDrawer" aria-hidden="true" role="dialog" aria-label="Order details"><div class="hq-drawer-in" id="hqDrawerIn"></div></aside>';
+    document.body.appendChild(d);
+    $('hqDrawerScrim').addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  }
+  function closePanel() {
+    openId = null;
+    var d = $('hqDrawer'); if (d) { d.classList.remove('is-open'); d.setAttribute('aria-hidden', 'true'); }
+    var s = $('hqDrawerScrim'); if (s) s.hidden = true;
+  }
+  function openPanel(id) {
+    ensurePanel();
+    var o = all().filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    openId = id;
+    var c = cust(o) || {}, p = phone10(o);
+    var stepIdx = STEPS.indexOf(o.status);
+    var items = (Array.isArray(o.items) ? o.items : []).map(function (it) {
+      var price = Number(it.price || it.rate || 0), qty = Number(it.qty || 1);
+      return '<tr><td><b>' + esc(it.name || 'Item') + '</b></td><td class="r">× ' + qty + '</td><td class="r">' + (price ? inr(price * qty) : '') + '</td></tr>';
+    }).join('');
+    var tl = [];
+    if (o.created_at) tl.push(['Order placed', o.created_at]);
+    if (o.online_attempt_at) tl.push(['Tried paying online', o.online_attempt_at]);
+    if (o.paid_at) tl.push(['Paid' + (o.payment_method ? ' (' + String(o.payment_method).toUpperCase() + ')' : '') + (o.utr ? ' · UTR ' + o.utr : ''), o.paid_at]);
+    if (o.bill_no) tl.push(['Bill ' + o.bill_no + ' issued', o.bill_date]);
+    if (o.updated_at && o.updated_at !== o.created_at) tl.push(['Last update: ' + (STATUS[o.status] || o.status), o.updated_at]);
+    tl.sort(function (a, b) { return String(a[1]).localeCompare(String(b[1])); });
+    var waBtns = ['confirm', 'out', 'thanks', 'pay'].map(function (k) {
+      if (k === 'pay' && o.payment_status === 'paid') return '';
+      var label = { confirm: 'Order confirmed', out: 'Out for delivery', thanks: 'Thank-you + Top Bros', pay: 'Payment reminder' }[k];
+      return p ? '<a class="hq-wa-pill" target="_blank" rel="noopener" href="' + waUrl(k, o) + '">' + WA + label + '</a>' : '';
+    }).join('');
+
+    $('hqDrawerIn').innerHTML =
+      '<header class="hq-dh"><div><span class="hq-dk">Order</span><h3>' + esc(o.public_no || String(o.id).slice(0, 8)) + '</h3><span class="hq-dsub">' + esc(new Date(o.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + ' · ' + esc(o.channel || 'site') + '</span></div>' +
+      '<button type="button" class="hq-x" id="hqDrawerClose" aria-label="Close">×</button></header>' +
+      (o.status === 'cancelled'
+        ? '<div class="hq-cancel">Cancelled' + (o.cancel_reason ? ' – ' + esc(o.cancel_reason) : '') + '</div>'
+        : '<ol class="hq-steps">' + STEPS.map(function (s, i) { return '<li class="' + (i <= stepIdx ? 'done' : '') + (i === stepIdx ? ' now' : '') + '"><i></i><span>' + STATUS[s] + '</span></li>'; }).join('') + '</ol>') +
+      '<section class="hq-dsec"><div class="hq-dk">Customer</div><b class="hq-big">' + esc(nameOf(o)) + '</b>' +
+      (c.customer_code ? '<span class="hq-dsub">' + esc(c.customer_code) + '</span>' : '') +
+      '<p>' + esc(o.address || '') + (o.landmark ? '<br><small>' + esc(o.landmark) + '</small>' : '') + '<br><small>Pincode ' + esc(o.pincode || '–') + ' · Slot ' + esc(o.slot || '–') + '</small></p>' +
+      (p ? '<div class="hq-row"><a class="adm-action-btn" href="tel:+91' + p + '">📞 Call</a><a class="adm-action-btn hq-wa" target="_blank" rel="noopener" href="https://wa.me/91' + p + '">' + WA + ' WhatsApp</a><span class="hq-dsub">+91 ' + p.slice(0, 5) + ' ' + p.slice(5) + '</span></div>' : '<span class="hq-dsub">No phone on this order.</span>') + '</section>' +
+      '<section class="hq-dsec"><div class="hq-dk">Items</div><table class="hq-items">' + items +
+      (o.delivery_fee ? '<tr><td>Delivery</td><td></td><td class="r">' + inr(o.delivery_fee) + '</td></tr>' : '') +
+      '<tr class="tot"><td>Total</td><td></td><td class="r">' + inr(o.total) + '</td></tr></table>' +
+      '<div class="hq-row">' + payChip(o) + '<span class="hq-dsub">' + esc(String(o.payment_method || '').toUpperCase()) + '</span></div></section>' +
+      (waBtns ? '<section class="hq-dsec"><div class="hq-dk">Quick WhatsApp</div><div class="hq-wa-list">' + waBtns + '</div><p class="hq-dsub">Opens WhatsApp with the message typed. You press send.</p></section>' : '') +
+      '<section class="hq-dsec"><div class="hq-dk">Actions</div><div class="hq-drawer-actions">' + (typeof renderOrderActionButtons === 'function' ? renderOrderActionButtons(o) : '') + '</div></section>' +
+      '<section class="hq-dsec"><div class="hq-dk">Timeline</div><ul class="hq-tl">' + tl.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>' + esc(t[1] ? new Date(t[1]).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '') + '</span></li>'; }).join('') + '</ul></section>';
+    $('hqDrawerClose').addEventListener('click', closePanel);
+    var d = $('hqDrawer'); d.classList.add('is-open'); d.setAttribute('aria-hidden', 'false');
+    $('hqDrawerScrim').hidden = false;
+  }
+
+  /* one click handler for all cards */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var act = t.closest && t.closest('[data-act]');
+    if (act) { e.stopPropagation(); try { (new Function(act.getAttribute('data-act')))(); } catch (err) { console.warn(err); } return; }
+    if (t.closest && t.closest('[data-stop]')) return;
+    var op = t.closest && t.closest('[data-open]');
+    if (op) { openPanel(op.getAttribute('data-open')); return; }
+    var cardEl = t.closest && t.closest('.hq-ocard');
+    if (cardEl && !t.closest('a,button')) openPanel(cardEl.getAttribute('data-oid'));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('hq-ocard')) openPanel(e.target.getAttribute('data-oid'));
+  });
+
+  function refreshPanel() { if (openId) { var id = openId; setTimeout(function () { if (openId === id) openPanel(id); }, 0); } }
+
+  if (typeof renderOrdersTable === 'function') renderOrdersTable = renderOrdersCards;
+  if (typeof renderTodayOrdersTable === 'function') renderTodayOrdersTable = renderTodayCards;
+  ['loadOrders', 'loadTodayData', 'loadCustomers'].forEach(function (fn) {
+    if (typeof window[fn] !== 'function') return;
+    var orig = window[fn];
+    var wrapped = async function () { var r = await orig.apply(this, arguments); try { refreshPanel(); if (fn === 'loadCustomers') { renderOrdersCards(); renderTodayCards(lastToday); } } catch (e) {} return r; };
+    if (fn === 'loadOrders') loadOrders = wrapped; else if (fn === 'loadTodayData') loadTodayData = wrapped; else loadCustomers = wrapped;
+  });
+  window.hqOpenOrder = openPanel;
+})();

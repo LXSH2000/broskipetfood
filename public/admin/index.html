@@ -2132,7 +2132,7 @@ function renderDuesTable() {
   dues.forEach(d => {
     const partyName = d.party?.name || d.meta?.name || d.meta?.customer_name || 'Shop';
     const phone = d.party?.phone || d.meta?.phone || '';
-    const cleanPhone = phone.replace(/\D/g, '');
+    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
     const total = Number(d.total || 0);
     const paid = Number(d.paid_amount || (d.payment_status === 'paid' ? total : 0));
     const balance = Math.max(0, total - paid);
