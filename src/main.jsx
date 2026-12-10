@@ -342,7 +342,7 @@ function App() {
           <div className="story-photo">
             <img
               src="/broski-hero-duo-studio.webp"
-              alt="Broski dog biscuits authentic trial packaging studio duo"
+              alt="BROSKI Bro Bites 400 g pouch with bone-shaped biscuits"
               loading="lazy"
               onError={e => { e.currentTarget.src = '/broski-hero-duo-studio.jpg'; }}
             />
