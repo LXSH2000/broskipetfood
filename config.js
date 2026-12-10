@@ -51,6 +51,12 @@ window.BROSKI_CONFIG = {
   PRODUCTS: [
     {
       id: 'bro-bites',
+      gallery: [
+        { src: '/gallery/bites-1.webp', cap: 'Classic crunch, standing proud.' },
+        { src: '/gallery/bites-2.webp', cap: 'Every bite, mid-air.' },
+        { src: '/gallery/bites-3.webp', cap: 'Up close. Bone-shaped.' },
+        { src: '/gallery/bites-4.webp', cap: 'Ready on the counter.' }
+      ],
       title: 'Bro Bites – Classic Crunch',
       line: 'The everyday good-boy crunch. Bone-shaped, chicken & egg.',
       note: 'Yellow pack',
@@ -66,6 +72,11 @@ window.BROSKI_CONFIG = {
     },
     {
       id: 'bro-mix',
+      gallery: [
+        { src: '/gallery/mix-1.webp', cap: 'Happy Mix, all the colours.' },
+        { src: '/gallery/mix-2.webp', cap: 'See every bone in the window.' },
+        { src: '/gallery/duo-1.webp', cap: 'Best bros, side by side.' }
+      ],
       title: 'Bro Mix – Happy Mix',
       line: 'A colourful mix for happy-tail days.',
       note: 'White pack',
@@ -81,6 +92,11 @@ window.BROSKI_CONFIG = {
     },
     {
       id: 'combo',
+      gallery: [
+        { src: '/gallery/duo-1.webp', cap: 'Both bros. One combo.' },
+        { src: '/gallery/bites-1.webp', cap: 'Bro Bites – Classic Crunch.' },
+        { src: '/gallery/mix-1.webp', cap: 'Bro Mix – Happy Mix.' }
+      ],
       title: 'Bro Combo',
       line: 'Both packs, because why choose. 10% off.',
       note: '1 Classic Crunch + 1 Happy Mix',
