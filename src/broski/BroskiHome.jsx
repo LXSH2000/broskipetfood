@@ -1,7 +1,8 @@
 /* BROSKI home-page pieces for the existing React app.
    Reads window.BROSKI_CONFIG (load /config.js in index.html before the app bundle).
 */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import BroskiWordmark from '../BroskiWordmark.jsx';
 import BroskiCheckoutGateway, { readCheckoutDraft } from './BroskiCheckoutGateway';
 import { checkPincode } from '../helpers';
@@ -151,6 +152,124 @@ export function PincodeChecker({ onOpenOrder }) {
 }
 
 /* 1. Product cards with Online Checkout Gateway */
+/* Bro Lookbook – a stack of polaroids per product. Swipe, tap the arrows or the paws. */
+function BroLookbook({ product, onClose, onOrder }) {
+  const photos = (product && product.gallery) || [];
+  const [i, setI] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [drag, setDrag] = useState(0);
+  const start = useRef(null);
+  const closingByUs = useRef(false);
+  const closeRef = useRef(null);
+  const n = photos.length;
+  const go = (d) => { if (n < 2) return; setDir(d); setI((x) => (x + d + n) % n); };
+
+  // back button closes the lookbook (one step), not the whole site
+  useEffect(() => {
+    try { window.history.pushState({ lookbook: 1 }, '', window.location.href); } catch (_) {}
+    const onPop = () => { closingByUs.current = true; onClose(); };
+    window.addEventListener('popstate', onPop);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const t = setTimeout(() => closeRef.current && closeRef.current.focus(), 60);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      document.body.style.overflow = prevOverflow;
+      clearTimeout(t);
+    };
+  }, []);
+  const close = () => {
+    if (!closingByUs.current && window.history.state && window.history.state.lookbook) { window.history.back(); return; }
+    onClose();
+  };
+  const order = () => {
+    if (window.history.state && window.history.state.lookbook) {
+      closingByUs.current = true;
+      try { window.history.back(); } catch (_) {}
+    }
+    setTimeout(() => onOrder(product.id), 60);
+  };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  // warm up the next photo
+  useEffect(() => {
+    if (n > 1) { const im = new Image(); im.src = photos[(i + 1) % n].src; }
+  }, [i, n]);
+
+  if (!product || !n) return null;
+  const nameParts = (product.title || '').split(' – ');
+  const onDown = (e) => { start.current = { x: e.clientX, y: e.clientY }; };
+  const onMove = (e) => { if (start.current) setDrag(e.clientX - start.current.x); };
+  const onUp = (e) => {
+    if (!start.current) return;
+    const dx = e.clientX - start.current.x;
+    start.current = null; setDrag(0);
+    if (dx < -45) go(1); else if (dx > 45) go(-1);
+    else if (Math.abs(dx) < 6) go(1); // a plain tap shows the next photo
+  };
+  const tilts = [-2.5, 2, -1.2, 3, -3];
+
+  return createPortal(
+    <div className="bk-lb" role="dialog" aria-modal="true" aria-label={`${product.title} photos`} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="bk-lb__top">
+        <div className="bk-lb__title">
+          <span className="bk-lb__eyebrow">Bro Lookbook</span>
+          <h3>{nameParts[0]} {nameParts[1] && <span className="bro-accent">{nameParts[1]}</span>}</h3>
+        </div>
+        <button ref={closeRef} type="button" className="bk-lb__x" onClick={close} aria-label="Close photos">×</button>
+      </div>
+
+      <div className="bk-lb__stage">
+        <button type="button" className="bk-lb__arrow bk-lb__arrow--prev" onClick={() => go(-1)} aria-label="Previous photo" disabled={n < 2}>‹</button>
+        <div
+          className="bk-lb__pile"
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={() => { start.current = null; setDrag(0); }}
+        >
+          {photos.map((ph, k) => {
+            const depth = (k - i + n) % n; // 0 = on top
+            if (depth > 2) return null;
+            const style = depth === 0
+              ? { transform: `translateX(${drag}px) rotate(${tilts[k % tilts.length] + drag / 25}deg)`, zIndex: 5, transition: drag ? 'none' : undefined }
+              : { transform: `translate(${depth * 10}px, ${depth * 8}px) rotate(${tilts[(k + 2) % tilts.length] * 1.4}deg) scale(${1 - depth * 0.04})`, zIndex: 5 - depth };
+            return (
+              <figure key={ph.src} className={`bk-lb__polaroid ${depth === 0 ? 'is-top' : ''} ${depth === 0 ? (dir > 0 ? 'in-next' : 'in-prev') : ''}`} style={style} aria-hidden={depth !== 0}>
+                <img src={ph.src} alt={depth === 0 ? (ph.alt || product.alt || '') : ''} width="880" height="1100" draggable="false" loading={depth === 0 ? 'eager' : 'lazy'} decoding="async" />
+                <figcaption>{ph.cap || ph.caption}</figcaption>
+                {depth === 0 && <span className="bk-lb__tape" aria-hidden="true" />}
+              </figure>
+            );
+          })}
+        </div>
+        <button type="button" className="bk-lb__arrow bk-lb__arrow--next" onClick={() => go(1)} aria-label="Next photo" disabled={n < 2}>›</button>
+      </div>
+
+      <div className="bk-lb__paws" role="tablist" aria-label="Choose a photo">
+        {photos.map((ph, k) => (
+          <button key={ph.src} type="button" role="tab" aria-selected={k === i} aria-label={`Photo ${k + 1}`} className={`bk-lb__paw ${k === i ? 'is-on' : ''}`} onClick={() => { setDir(k > i ? 1 : -1); setI(k); }}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="6" cy="9" r="2.4"/><circle cx="10" cy="5" r="2.4"/><circle cx="14" cy="5" r="2.4"/><circle cx="18" cy="9" r="2.4"/><path d="M12 10.5c-3 0-6 3.6-6 6.2 0 1.8 1.4 2.8 3 2.8 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8 0-2.6-3-6.2-6-6.2z"/></svg>
+          </button>
+        ))}
+      </div>
+      <p className="bk-lb__count" aria-live="polite">{i + 1} / {n} · swipe or tap the photo</p>
+
+      <div className="bk-lb__cta">
+        <button type="button" className="bk-h-btn bk-h-btn--order" onClick={order}>Order {nameParts[0]} · ₹{product.price}</button>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export function ProductCards() {
   const { PRODUCTS = [], UNIT_PRICE_LINE, MSG = {} } = C();
   const nv = PRODUCTS.find((p) => p.id === 'bro-bites');
@@ -164,6 +283,7 @@ export function ProductCards() {
     }
   }, []);
   const [flips, setFlips] = useState({});
+  const [lookbook, setLookbook] = useState(null);
 
   const openGateway = (opts = {}) => {
     const config = typeof opts === 'string'
@@ -216,6 +336,7 @@ export function ProductCards() {
             <div className={`bk-pcard__inner ${flipped ? 'is-flipped' : ''}`}>
               {/* FRONT */}
               <div className="bk-pcard__face bk-pcard__front" aria-hidden={flipped}>
+                <div className="bk-pcard__media">
                 <button type="button" className="bk-pcard__img bk-pcard__imgbtn" onClick={toggle} aria-label={`See the ${p.title} label`} tabIndex={flipped ? -1 : 0}>
                   {p.img ? (
                     <img
@@ -237,6 +358,19 @@ export function ProductCards() {
                   {p.badge ? <span className="bk-pcard__save">{p.badge}</span> : null}
                   <span className="bk-pcard__flipchip"><span aria-hidden="true">↻</span> Tap to see the label</span>
                 </button>
+                {p.gallery && p.gallery.length > 0 && (
+                  <button
+                    type="button"
+                    className="bk-pcard__photos"
+                    onClick={() => { setLookbook(p.id); try { window.BroskiAnalytics?.trackEvent('lookbook_open', { product: p.id }); } catch {} }}
+                    tabIndex={flipped ? -1 : 0}
+                    aria-label={`See ${p.gallery.length} photos of ${p.title}`}
+                  >
+                    <span className="bk-pcard__photos-stack" aria-hidden="true"><i /><i /><i /></span>
+                    {p.gallery.length} photos
+                  </button>
+                )}
+                </div>
                 <div className="bk-pcard__body">
                   <div className="bk-pcard__namerow">
                     <h3 className="bk-pcard__name">{nameParts[0]}</h3>
@@ -268,7 +402,16 @@ export function ProductCards() {
 
               {/* BACK – the pack label */}
               <div className="bk-pcard__face bk-pcard__back" aria-hidden={!flipped}>
-                <div className="bk-label">
+                <div
+                  className="bk-label"
+                  onClick={(e) => {
+                    if (e.target.closest('a,button')) return;
+                    const sel = window.getSelection && String(window.getSelection());
+                    if (sel) return;
+                    toggle();
+                  }}
+                  title="Tap to flip back"
+                >
                   <div className="bk-label__top">
                     <BroskiWordmark height={20} />
                     <span className="bk-label__net">{p.size}</span>
@@ -285,6 +428,7 @@ export function ProductCards() {
                   </dl>
                   <div className="bk-label__foot">
                     <span className="bk-label__bro">Treat right, bro.</span>
+                    <span className="bk-label__tapback" aria-hidden="true">↺ tap to flip back</span>
                     <span className="bk-label__barcode" aria-hidden="true" />
                   </div>
                 </div>
@@ -298,6 +442,13 @@ export function ProductCards() {
           );
         })}
       </div>
+      {lookbook && (
+        <BroLookbook
+          product={PRODUCTS.find((x) => x.id === lookbook)}
+          onClose={() => setLookbook(null)}
+          onOrder={(id) => { setLookbook(null); openGateway({ product: id, step: 1 }); }}
+        />
+      )}
       <p className="bk-shop__swipe-hint" aria-hidden="true">Swipe for Bro Mix and the Combo →</p>
       {UNIT_PRICE_LINE && <p className="bk-shop__unit">{UNIT_PRICE_LINE}</p>}
       <p style={{ textAlign: 'center', margin: '8px auto 0', fontSize: '14px', color: 'var(--bk-brown-2)' }}>

@@ -139,3 +139,60 @@ details.bk-details-card:not([open]){padding-top:10px;padding-bottom:10px}
 .bk-pcard[data-pz].pz-in .bk-pcard__imgbtn img,.bk-pcard.is-in .bk-pcard__imgbtn img{animation:bk-pack-hello 1.1s cubic-bezier(.34,1.56,.64,1) .2s both}
 @keyframes bk-pack-hello{0%{transform:translateY(14px) rotate(2deg) scale(.97)}60%{transform:translateY(-4px) rotate(-1.5deg) scale(1.01)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.bk-pcard .bk-pcard__imgbtn img{animation:none !important}}
+
+/* ---- photos chip on the card + tap the label to flip back ---- */
+.bk-pcard__media{position:relative}
+.bk-pcard__photos{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid rgba(53,32,22,.14);background:rgba(255,250,240,.94);backdrop-filter:blur(6px);color:#352016;font:700 12.5px/1 'DM Sans',sans-serif;box-shadow:0 6px 16px rgba(53,32,22,.14);cursor:pointer;transform:rotate(2deg);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.bk-pcard__photos:hover,.bk-pcard__photos:focus-visible{transform:rotate(-2deg) scale(1.06)}
+.bk-pcard__photos:focus-visible{outline:3px solid #974324;outline-offset:2px}
+.bk-pcard__photos-stack{position:relative;width:20px;height:18px}
+.bk-pcard__photos-stack i{position:absolute;inset:0;border:2px solid #fff;border-radius:3px;background:#c9a27e;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.bk-pcard__photos-stack i:nth-child(1){transform:rotate(-14deg);background:#e8c39a}
+.bk-pcard__photos-stack i:nth-child(2){transform:rotate(8deg);background:#974324}
+.bk-pcard__photos-stack i:nth-child(3){transform:rotate(-2deg);background:#f5d27a}
+.bk-pcard__photos:hover .bk-pcard__photos-stack i:nth-child(1){transform:rotate(-24deg) translateX(-2px)}
+.bk-pcard__photos:hover .bk-pcard__photos-stack i:nth-child(2){transform:rotate(18deg) translateX(2px)}
+.bk-label{cursor:pointer}
+.bk-label a{cursor:pointer}
+.bk-label__tapback{font:700 15px/1 'Gaegu',cursive;color:#7a5a45;opacity:.85;animation:bk-tapback 2.6s ease-in-out infinite}
+@keyframes bk-tapback{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
+/* ---- Bro Lookbook overlay ---- */
+.bk-lb{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#f7efdf;background-image:radial-gradient(rgba(53,32,22,.06) 1.2px,transparent 1.2px);background-size:14px 14px;overflow:hidden;animation:bk-lb-in .35s ease both;color:#352016}
+@keyframes bk-lb-in{from{opacity:0}to{opacity:1}}
+.bk-lb__top{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.bk-lb__eyebrow{display:inline-block;font:800 11px/1 'Outfit',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#974324;background:#fff8ea;border:1.5px dashed rgba(151,67,36,.45);border-radius:999px;padding:6px 10px;transform:rotate(-2deg)}
+.bk-lb__title h3{margin:8px 0 0;font:700 38px/1 'Gaegu',cursive;color:#30180f}
+.bk-lb__title h3 .bro-accent{display:inline-block;font-size:.7em;color:#984b30;transform:rotate(-4deg)}
+.bk-lb__x{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1.5px solid #352016;background:#fffaf0;color:#352016;font:400 30px/1 'Outfit',sans-serif;cursor:pointer;box-shadow:0 4px 0 #352016;transition:transform .15s,box-shadow .15s}
+.bk-lb__x:active{transform:translateY(3px);box-shadow:0 1px 0 #352016}
+.bk-lb__stage{flex:1;min-height:0;width:100%;max-width:720px;display:flex;align-items:center;justify-content:center;gap:10px}
+.bk-lb__pile{position:relative;flex:0 0 auto;width:min(84vw,460px,calc((100vh - 290px) * .71));width:min(84vw,460px,calc((100dvh - 290px) * .71));aspect-ratio:880/1240;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.bk-lb__pile:active{cursor:grabbing}
+.bk-lb__polaroid{position:absolute;inset:0;margin:0;background:#fffdf8;padding:10px 10px 0;border-radius:4px;box-shadow:0 18px 40px rgba(53,32,22,.22),0 2px 6px rgba(53,32,22,.12);display:flex;flex-direction:column;transition:transform .55s cubic-bezier(.34,1.4,.64,1)}
+.bk-lb__polaroid img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;border-radius:2px;background:#efe4d0;pointer-events:none}
+.bk-lb__polaroid figcaption{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;font:700 24px/1.05 'Gaegu',cursive;color:#30180f}
+.bk-lb__polaroid:not(.is-top) figcaption{visibility:hidden}
+.bk-lb__polaroid.is-top.in-next{animation:bk-lb-next .5s cubic-bezier(.34,1.4,.64,1)}
+.bk-lb__polaroid.is-top.in-prev{animation:bk-lb-prev .5s cubic-bezier(.34,1.4,.64,1)}
+@keyframes bk-lb-next{from{translate:40px 10px;opacity:.4}to{translate:0 0;opacity:1}}
+@keyframes bk-lb-prev{from{translate:-40px 10px;opacity:.4}to{translate:0 0;opacity:1}}
+.bk-lb__tape{position:absolute;top:-12px;left:50%;width:96px;height:26px;margin-left:-48px;background:rgba(245,210,122,.75);transform:rotate(-4deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bk-lb__arrow{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:1.5px solid #352016;background:#fffaf0;color:#352016;font:700 30px/1 'Outfit',sans-serif;cursor:pointer;box-shadow:0 4px 0 #352016;transition:transform .15s,box-shadow .15s}
+.bk-lb__arrow:active{transform:translateY(3px);box-shadow:0 1px 0 #352016}
+.bk-lb__arrow:disabled{opacity:.3;cursor:default}
+.bk-lb__paws{display:flex;gap:6px}
+.bk-lb__paw{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:rgba(53,32,22,.25);transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s}
+.bk-lb__paw svg{fill:currentColor}
+.bk-lb__paw.is-on{color:#974324;transform:rotate(-12deg) scale(1.25)}
+.bk-lb__count{margin:0;font:600 12.5px/1 'DM Sans',sans-serif;color:#7a5a45}
+.bk-lb__cta{width:100%;max-width:460px}
+.bk-lb__cta .bk-h-btn{width:100%;justify-content:center}
+@media (max-width:719.98px){
+  .bk-lb__arrow{display:none}
+  .bk-lb__title h3{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bk-lb,.bk-lb__polaroid.is-top.in-next,.bk-lb__polaroid.is-top.in-prev,.bk-label__tapback{animation:none}
+  .bk-lb__polaroid{transition:none}
+}
