@@ -63,7 +63,8 @@
   function scan() {
     document.querySelectorAll('.bro-accent:not([data-bv]), #root section h2 .serif:not([data-bv])').forEach(function (el) {
       el.setAttribute('data-bv', '');
-      swoosh(el);
+      // 11 Dec 2026 (Lakshay): underline only where a heading opts in with data-swoosh
+      if (el.hasAttribute('data-swoosh')) swoosh(el);
       watch(el);
     });
     document.querySelectorAll('.bro-paws:not([data-bv])').forEach(function (el) { el.setAttribute('data-bv', ''); paws(el); watch(el); });
